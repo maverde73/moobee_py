@@ -1,0 +1,177 @@
+{
+  "skills": {
+    "extracted_skills": [
+      {
+        "skill_name": "ServiceNow",
+        "matched_skill": "servicenow",
+        "id": 1469,
+        "skill_type": "Technical Tools and Technologies"
+      },
+      {
+        "skill_name": "API REST",
+        "matched_skill": "restful api",
+        "id": 1394,
+        "skill_type": "Technical Tools and Technologies"
+      },
+      {
+        "skill_name": "SOAP",
+        "matched_skill": "prisma",
+        "id": 1811,
+        "skill_type": "Technical Tools and Technologies"
+      },
+      {
+        "skill_name": "Java",
+        "matched_skill": "sun microsystems java",
+        "id": 1568,
+        "skill_type": "Technical Tools and Technologies"
+      },
+      {
+        "skill_name": "JavaScript",
+        "matched_skill": "javascript",
+        "id": 821,
+        "skill_type": "Technical Tools and Technologies"
+      },
+      {
+        "skill_name": "HTML",
+        "matched_skill": "hypertext markup language html",
+        "id": 693,
+        "skill_type": "Technical Tools and Technologies"
+      },
+      {
+        "skill_name": "CSS",
+        "matched_skill": "cascading style sheets css",
+        "id": 277,
+        "skill_type": "Technical Tools and Technologies"
+      },
+      {
+        "skill_name": "Microsoft Office",
+        "matched_skill": "microsoft office software",
+        "id": 1006,
+        "skill_type": "Technical Tools and Technologies"
+      },
+      {
+        "skill_name": "SQL",
+        "matched_skill": "structure query language sql",
+        "id": 1564,
+        "skill_type": "Technical Tools and Technologies"
+      },
+      {
+        "skill_name": "Android",
+        "matched_skill": "google android",
+        "id": 627,
+        "skill_type": "Technical Tools and Technologies"
+      },
+      {
+        "skill_name": "Testing",
+        "matched_skill": "testing software",
+        "id": 1640,
+        "skill_type": "Conceptual Technical Skill"
+      },
+      {
+        "skill_name": "Bug fixing",
+        "skill_type": "Conceptual Technical Skill",
+        "matched_skill": "debugging software",
+        "id": 435
+      },
+      {
+        "skill_name": "Integration Implementation",
+        "skill_type": "Conceptual Technical Skill",
+        "matched_skill": "enterprise application integration eai software",
+        "id": 513
+      }
+    ],
+    "other": [
+      {
+        "skill_name": "Problem Solving",
+        "skill_type": "Soft Skill",
+        "skill_synonyms": [
+          "Problem Resolution",
+          "Troubleshooting"
+        ]
+      },
+      {
+        "skill_name": "Time Management",
+        "skill_type": "Soft Skill",
+        "skill_synonyms": [
+          "Time Organization",
+          "Task Management"
+        ]
+      },
+      {
+        "skill_name": "Organizational Skills",
+        "skill_type": "Soft Skill",
+        "skill_synonyms": [
+          "Organizing",
+          "Planning"
+        ]
+      },
+      {
+        "skill_name": "Effective Communication",
+        "skill_type": "Soft Skill",
+        "skill_synonyms": [
+          "Communication Skills",
+          "Verbal Communication"
+        ]
+      },
+      {
+        "skill_name": "Teamwork",
+        "skill_type": "Soft Skill",
+        "skill_synonyms": [
+          "Team Collaboration",
+          "Group Work"
+        ]
+      }
+    ],
+    "not_found": [
+      {
+        "skill_name": "Object-Oriented Analysis",
+        "skill_type": "Conceptual Technical Skill",
+        "matched_skill": null,
+        "id": null
+      },
+      {
+        "skill_name": "Mobile App Development",
+        "skill_type": "Conceptual Technical Skill",
+        "matched_skill": null,
+        "id": null
+      }
+    ],
+    "enriched": [
+      {
+        "skill_name": "Object-Oriented Analysis",
+        "matched_skill": null,
+        "id": null,
+        "skill_type": "Conceptual Technical Skill"
+      },
+      {
+        "skill_name": "Bug fixing",
+        "matched_skill": null,
+        "id": null,
+        "skill_type": "Conceptual Technical Skill"
+      },
+      {
+        "skill_name": "Mobile App Development",
+        "matched_skill": null,
+        "id": null,
+        "skill_type": "Conceptual Technical Skill"
+      },
+      {
+        "skill_name": "Integration Implementation",
+        "matched_skill": null,
+        "id": null,
+        "skill_type": "Conceptual Technical Skill"
+      }
+    ]
+  },
+  "role": {
+    "role": "Backend Developer",
+    "id_role": 44,
+    "id_sub_role": 44,
+    "matched_role": "software developers",
+    "matched_sub_role": "backend developer",
+    "track": "Backend",
+    "free_role": "Backend Developer",
+    "seniority": "Junior",
+    "grade": "J2"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "migration_date": "2025-10-02T22:53:36.531214",
+  "total_roles_migrated": 0,
+  "llm_provider": "openai",
+  "llm_model": "gpt-5",
+  "migrations": [],
+  "summary": {
+    "successfully_mapped": 0,
+    "failed_mappings": 0,
+    "avg_confidence": 0
+  }
+}

@@ -1,0 +1,217 @@
+{
+  "migration_date": "2025-10-02T22:56:19.661069",
+  "total_roles_migrated": 12,
+  "llm_provider": "openai",
+  "llm_model": "gpt-4o",
+  "migrations": [
+    {
+      "parent_role_id": 1,
+      "parent_role_name": "network and computer systems administrator",
+      "nameknown": "Network and Computer Systems Administrator",
+      "synonyms": [
+        "System Administrator",
+        "Network Administrator",
+        "SysAdmin",
+        "Network Manager",
+        "IT Administrator"
+      ],
+      "reasoning": "The role 'network and computer systems administrator' directly matches the parent role ID 1 which has the same title. This role typically involves managing and supporting network infrastructures and computer systems, making this the most specific and appropriate category. Other roles do not encompass the same range of responsibilities.",
+      "confidence": 1.0,
+      "old_role_id": 1,
+      "old_role_name": "network and computer systems administrator",
+      "new_sub_role_name": "network and computer systems administrators"
+    },
+    {
+      "parent_role_id": 2,
+      "parent_role_name": "rfid specialist",
+      "nameknown": "RFID Specialist",
+      "synonyms": [
+        "RFID Expert",
+        "RFID Technician",
+        "Radio Frequency Identification Specialist",
+        "RFID Professional",
+        "RFID Consultant"
+      ],
+      "reasoning": "The role 'RFID Specialist' is directly listed as a parent role category. Therefore, it is the most accurate and specific choice to classify this job role under. The role involves expertise in the field of Radio Frequency Identification technology, which aligns directly with the title provided.",
+      "confidence": 1.0,
+      "old_role_id": 2,
+      "old_role_name": "rfid specialist",
+      "new_sub_role_name": "radio frequency identification device specialists"
+    },
+    {
+      "parent_role_id": 3,
+      "parent_role_name": "gis technologist",
+      "nameknown": "GIS Technologist",
+      "synonyms": [
+        "GIS Specialist",
+        "Geospatial Technologist",
+        "Geographic Information Systems Technologist",
+        "GIS Technician",
+        "GIS Analyst"
+      ],
+      "reasoning": "The role 'GIS Technologist' directly matches the available parent role 'gis technologist,' making it the most specific category for classification. This role involves working with geographic information systems, and closely aligns with the functions typical of a GIS Technologist in the industry.",
+      "confidence": 1.0,
+      "old_role_id": 3,
+      "old_role_name": "gis technologist",
+      "new_sub_role_name": "geographic information systems technologists and technicians"
+    },
+    {
+      "parent_role_id": 4,
+      "parent_role_name": "remote sensing scientist",
+      "nameknown": "Remote Sensing Scientist",
+      "synonyms": [
+        "Remote Sensing Engineers",
+        "GIS Remote Sensing Specialist",
+        "Geospatial Scientist",
+        "Remote Sensing Expert",
+        "Satellite Data Analyst"
+      ],
+      "reasoning": "The role 'remote sensing scientist' directly matches with the parent role ID 4, which specifically denotes 'remote sensing scientist'. This role involves analyzing data from satellites or aircraft to gather information about the Earth's surface, making it distinct from other scientific roles.",
+      "confidence": 1.0,
+      "old_role_id": 4,
+      "old_role_name": "remote sensing scientist",
+      "new_sub_role_name": "remote sensing scientists and technologists"
+    },
+    {
+      "parent_role_id": 5,
+      "parent_role_name": "robotics engineers",
+      "nameknown": "Robotics Engineer",
+      "synonyms": [
+        "Robotics Engineer",
+        "Robotics Designer",
+        "Automation Engineer",
+        "Robot Programmer",
+        "Roboticist"
+      ],
+      "reasoning": "The role 'robotics engineers' is best categorized under the parent role ID 5, explicitly named 'robotics engineers'. This is a specialized field focused on the design, construction, operation, and application of robots, aligning closely with the responsibilities and skills typically associated with this parent role.",
+      "confidence": 1.0,
+      "old_role_id": 5,
+      "old_role_name": "robotics engineers",
+      "new_sub_role_name": "robotics engineers"
+    },
+    {
+      "parent_role_id": 30,
+      "parent_role_name": "statistician",
+      "nameknown": "Statistician",
+      "synonyms": [
+        "Statistician",
+        "Statisticians",
+        "Stats Analyst",
+        "Data Analyst",
+        "Quantitative Analyst"
+      ],
+      "reasoning": "The role of 'Statistician' falls directly under the parent role name 'statistician', which is the most specific and direct category for this job role. The tasks and responsibilities typically associated with statisticians do not align closely or uniquely with any other available parent role categories. The title is widely recognized and commonly used in both professional and academic settings.",
+      "confidence": 1.0,
+      "old_role_id": 30,
+      "old_role_name": "statistician",
+      "new_sub_role_name": "statisticians"
+    },
+    {
+      "parent_role_id": 32,
+      "parent_role_name": "web developer",
+      "nameknown": "Web Developer",
+      "synonyms": [
+        "Web Developers",
+        "Frontend Developer",
+        "Backend Developer",
+        "Web Engineer",
+        "Web Programmer"
+      ],
+      "reasoning": "The role 'web developer' directly matches the available parent role 'web developer' (ID 32), indicating that it falls under this category. The tasks associated with web developers align specifically with designing and maintaining websites, as encompassed by this parent role. This relationship is direct and precise, allowing for a high confidence level in classification.",
+      "confidence": 1.0,
+      "old_role_id": 32,
+      "old_role_name": "web developer",
+      "new_sub_role_name": "web developers"
+    },
+    {
+      "parent_role_id": 33,
+      "parent_role_name": "quality control analyst",
+      "nameknown": "Quality Control Analyst",
+      "synonyms": [
+        "QC Analyst",
+        "Quality Analyst",
+        "Quality Assurance Analyst",
+        "QA Analyst",
+        "Quality Inspector"
+      ],
+      "reasoning": "The role 'quality control analyst' is directly listed as a parent role option, making it the most specific and accurate category for classification. The duties involved typically include analyzing production processes and outputs to ensure that standards are met. This job title directly correlates with the professional standards and expectations of a 'quality control analyst.'",
+      "confidence": 1.0,
+      "old_role_id": 33,
+      "old_role_name": "quality control analyst",
+      "new_sub_role_name": "quality control analysts"
+    },
+    {
+      "parent_role_id": 44,
+      "parent_role_name": "software developer",
+      "nameknown": "Software Developer",
+      "synonyms": [
+        "Software Engineer",
+        "Programmer",
+        "Coder",
+        "Application Developer",
+        "Software Programmer"
+      ],
+      "reasoning": "The role 'software developer' directly aligns with the parent role 'software developer', as it involves designing, building, and maintaining software applications. This category is the most specific and closely matches the responsibilities typically associated with a software developer. The synonyms reflect common alternative titles and informal references used in the tech industry.",
+      "confidence": 1.0,
+      "old_role_id": 44,
+      "old_role_name": "software developer",
+      "new_sub_role_name": "software developers"
+    },
+    {
+      "parent_role_id": 45,
+      "parent_role_name": "robotics technician",
+      "nameknown": "Robotics Technician",
+      "synonyms": [
+        "Robotics Tech",
+        "Automation Technician",
+        "Robotic Systems Technician",
+        "Robotics Maintenance Technician",
+        "Robot Technician"
+      ],
+      "reasoning": "The role 'robotics technician' directly matches one of the available parent roles, which is 'robotics technician' with ID 45. This indicates that it has been specifically classified in this category within the provided list, leaving little room for an alternative classification. Given the specificity and direct match, this selection ensures categorization accuracy.",
+      "confidence": 1.0,
+      "old_role_id": 45,
+      "old_role_name": "robotics technician",
+      "new_sub_role_name": "robotics technicians"
+    },
+    {
+      "parent_role_id": 46,
+      "parent_role_name": "information security engineer",
+      "nameknown": "Information Security Engineer",
+      "synonyms": [
+        "Cybersecurity Engineer",
+        "Security Engineer",
+        "InfoSec Engineer",
+        "Network Security Engineer",
+        "IT Security Engineer"
+      ],
+      "reasoning": "The role of 'information security engineer' specifically aligns with the parent role category ID 46, 'information security engineer'. This position focuses on designing and implementing security systems to protect data and information. The job title itself directly corresponds to the given parent role category, ensuring an accurate classification.",
+      "confidence": 1.0,
+      "old_role_id": 46,
+      "old_role_name": "information security engineer",
+      "new_sub_role_name": "information security engineers"
+    },
+    {
+      "parent_role_id": 51,
+      "parent_role_name": "model",
+      "nameknown": "Professional Model",
+      "synonyms": [
+        "Model",
+        "Fashion Model",
+        "Runway Model",
+        "Commercial Model",
+        "Editorial Model"
+      ],
+      "reasoning": "The job role 'model' most directly correlates with the parent role ID 51 labeled as 'model'. This role is distinct from technical or scientific roles and is specific to individuals working in fashion, advertising, or related industries where appearance and modeling are central. The lack of ambiguity and the direct match with the provided role ID justify a high confidence level in this categorization.",
+      "confidence": 1.0,
+      "old_role_id": 51,
+      "old_role_name": "model",
+      "new_sub_role_name": "models"
+    }
+  ],
+  "summary": {
+    "successfully_mapped": 12,
+    "failed_mappings": 0,
+    "avg_confidence": 1.0
+  }
+}

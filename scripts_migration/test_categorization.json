@@ -1,0 +1,31 @@
+{
+  "migration_date": "2025-10-02T23:54:57.444150",
+  "total_roles_migrated": 1,
+  "llm_provider": "openai",
+  "llm_model": "gpt-5",
+  "migrations": [
+    {
+      "parent_role_id": 42,
+      "parent_role_name": "data scientist",
+      "nameknown": "Bioinformatics Scientist",
+      "synonyms": [
+        "Bioinformatics Scientist",
+        "Bioinformatics Scientists",
+        "Computational Biologist",
+        "Bioinformatician",
+        "Bioinformatics Researcher"
+      ],
+      "reasoning": "Bioinformatics scientists apply data science, machine learning, and statistical methods to biological and genomic data. The role fits under the broader umbrella of data scientists, with a domain specialization in life sciences, making 'data scientist' the appropriate parent category.",
+      "confidence": 0.9,
+      "old_role_id": 37,
+      "old_role_name": "bioinformatics scientist",
+      "old_role_key": "bioinformatics scientists",
+      "new_sub_role_name": "bioinformatics scientists"
+    }
+  ],
+  "summary": {
+    "successfully_mapped": 1,
+    "failed_mappings": 0,
+    "avg_confidence": 0.9
+  }
+}

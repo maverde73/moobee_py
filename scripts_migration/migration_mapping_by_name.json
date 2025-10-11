@@ -1,0 +1,661 @@
+{
+  "migration_date": "2025-10-02T23:28:21.011373",
+  "total_roles_migrated": 36,
+  "llm_provider": "openai",
+  "llm_model": "gpt-4o",
+  "migrations": [
+    {
+      "parent_role_id": 37,
+      "parent_role_name": "bioinformatics scientist",
+      "nameknown": "Bioinformatics Scientist",
+      "synonyms": [
+        "Bioinformatics Researchers",
+        "Computational Biologist",
+        "Bioinformatics Analyst",
+        "Bioinfo Scientist",
+        "Bioinformatics Professional"
+      ],
+      "reasoning": "The role of 'bioinformatics scientist' is most accurately categorized under the same label provided in the parent roles list, indicating a high specificity match. This position requires expertise in bioinformatics, combining biology, computer science, and information technology, aligning well with the duties of a scientist in this field. The parent role 'bioinformatics scientist' directly reflects these responsibilities.",
+      "confidence": 1.0,
+      "old_role_id": 37,
+      "old_role_name": "bioinformatics scientist",
+      "old_role_key": "bioinformatics scientists",
+      "new_sub_role_name": "bioinformatics scientists"
+    },
+    {
+      "parent_role_id": 11,
+      "parent_role_name": "bioinformatics technician",
+      "nameknown": "Bioinformatics Technician",
+      "synonyms": [
+        "Bioinformatics Tech",
+        "Bioinformatics Assistant",
+        "Bioinformatics Support",
+        "Genomics Technician",
+        "Computational Biology Technician"
+      ],
+      "reasoning": "The role 'bioinformatics technician' matches directly to the parent role 'bioinformatics technician' since it involves technical support and assistance in the area of bioinformatics. Responsibilities typically include managing and analyzing biological data, which aligns with the description of a bioinformatics technician.",
+      "confidence": 1.0,
+      "old_role_id": 11,
+      "old_role_name": "bioinformatics technician",
+      "old_role_key": "bioinformatics technicians",
+      "new_sub_role_name": "bioinformatics technicians"
+    },
+    {
+      "parent_role_id": 38,
+      "parent_role_name": "biostatistician",
+      "nameknown": "Biostatistician",
+      "synonyms": [
+        "Biostatistician",
+        "Bio-Statistician",
+        "Biostats Analyst",
+        "Biostatistics Expert",
+        "Biostatistics Scientist"
+      ],
+      "reasoning": "The role 'biostatistician' clearly aligns with the parent role category 'biostatistician' (ID 38) as it is the exact match for the job title. This role involves applying statistical methods to data related to biology, health, and medical research, which is best represented by the specific parent role of biostatistician.",
+      "confidence": 1.0,
+      "old_role_id": 38,
+      "old_role_name": "biostatistician",
+      "old_role_key": "biostatisticians",
+      "new_sub_role_name": "biostatisticians"
+    },
+    {
+      "parent_role_id": 7,
+      "parent_role_name": "blockchain engineers",
+      "nameknown": "Blockchain Engineer",
+      "synonyms": [
+        "Blockchain Developer",
+        "Blockchain Specialist",
+        "Blockchain Consultant",
+        "Blockchain Architect",
+        "Blockchain Designer"
+      ],
+      "reasoning": "The role 'blockchain engineers' directly corresponds with the parent role ID 7: blockchain engineers. This is the most specific and accurate category for this job role, as it focuses on designing, implementing, and supporting decentralized applications using blockchain technology. The synonyms cover various alternative titles and responsibilities commonly associated with blockchain engineering roles.",
+      "confidence": 1.0,
+      "old_role_id": 7,
+      "old_role_name": "blockchain engineers",
+      "old_role_key": "blockchain engineers",
+      "new_sub_role_name": "blockchain engineers"
+    },
+    {
+      "parent_role_id": 22,
+      "parent_role_name": "business intelligence analyst",
+      "nameknown": "Business Intelligence Analyst",
+      "synonyms": [
+        "BI Analyst",
+        "Business Intelligence Specialist",
+        "BI Expert",
+        "Business Data Analyst",
+        "Intelligence Analyst"
+      ],
+      "reasoning": "The role 'business intelligence analyst' directly matches the parent role ID 22 'business intelligence analyst'. This category comprehensively covers tasks related to analyzing business data, identifying trends, and supporting decision-making processes using intelligence tools.",
+      "confidence": 1.0,
+      "old_role_id": 22,
+      "old_role_name": "business intelligence analyst",
+      "old_role_key": "business intelligence analysts",
+      "new_sub_role_name": "business intelligence analysts"
+    },
+    {
+      "parent_role_id": 28,
+      "parent_role_name": "computer hardware engineer",
+      "nameknown": "Computer Hardware Engineer",
+      "synonyms": [
+        "Hardware Engineer",
+        "Computer Engineer",
+        "Hardware Designer",
+        "Hardware Developer",
+        "Embedded Hardware Engineer"
+      ],
+      "reasoning": "The role 'computer hardware engineer' directly matches the parent role ID 28, which specifies computer hardware engineering. This role involves designing, developing, and testing computer hardware components and systems, aligning perfectly with the responsibilities of a computer hardware engineer.",
+      "confidence": 1.0,
+      "old_role_id": 28,
+      "old_role_name": "computer hardware engineer",
+      "old_role_key": "computer hardware engineers",
+      "new_sub_role_name": "computer hardware engineers"
+    },
+    {
+      "parent_role_id": 24,
+      "parent_role_name": "computer network support specialist",
+      "nameknown": "Computer Network Support Specialist",
+      "synonyms": [
+        "Network Support Specialist",
+        "Network Support Technician",
+        "IT Support Specialist",
+        "Computer Network Technician",
+        "Network Specialist"
+      ],
+      "reasoning": "The role 'computer network support specialist' directly matches the parent role with ID 24, which is also labeled 'computer network support specialist'. This indicates a highly specific match where the responsibilities of the role align closely with supporting and troubleshooting computer networks. The synonyms chosen reflect common alternative titles and regional variations used in the industry, ensuring comprehensive search optimization.",
+      "confidence": 1.0,
+      "old_role_id": 24,
+      "old_role_name": "computer network support specialist",
+      "old_role_key": "computer network support specialists",
+      "new_sub_role_name": "computer network support specialists"
+    },
+    {
+      "parent_role_id": 6,
+      "parent_role_name": "cnc programmers",
+      "nameknown": "CNC Programmer",
+      "synonyms": [
+        "CNC Operator",
+        "CNC Machinist",
+        "Numerical Control Programmer",
+        "CNC Specialist",
+        "Computer Numerical Control Programmer"
+      ],
+      "reasoning": "The role of 'cnc programmers' most accurately falls under the 'cnc programmers' category, given their specialized skills in programming CNC machines for manufacturing operations. This role requires expertise in computer numerical control systems, making it distinct from other technology roles. Thus, it should be classified under the parent role specific to CNC programming.",
+      "confidence": 1.0,
+      "old_role_id": 6,
+      "old_role_name": "cnc programmers",
+      "old_role_key": "computer numerically controlled tool programmers",
+      "new_sub_role_name": "computer numerically controlled tool programmers"
+    },
+    {
+      "parent_role_id": 42,
+      "parent_role_name": "data scientist",
+      "nameknown": "Data Scientist",
+      "synonyms": [
+        "Data Scientists",
+        "Data Analyst",
+        "DS",
+        "Machine Learning Engineer",
+        "Data Mining Specialist"
+      ],
+      "reasoning": "The role 'data scientist' most closely aligns with the parent role 'data scientist' (ID 42) as it is inherently about analyzing and interpreting complex digital data to assist in decision-making and strategy formation. This specific category denotes the exact field of work encompassing statistical analysis, machine learning, and predictive modeling, which are core components of the data scientist role.",
+      "confidence": 1.0,
+      "old_role_id": 42,
+      "old_role_name": "data scientist",
+      "old_role_key": "data scientists",
+      "new_sub_role_name": "data scientists"
+    },
+    {
+      "parent_role_id": 35,
+      "parent_role_name": "data warehousing specialist",
+      "nameknown": "Data Warehousing Specialist",
+      "synonyms": [
+        "Data Warehouse Specialist",
+        "DWH Specialist",
+        "Data Warehousing Expert",
+        "Data Warehouse Expert",
+        "Data Warehousing Technician"
+      ],
+      "reasoning": "The role 'data warehousing specialist' matches perfectly with the parent role category ID 35 labeled 'data warehousing specialist.' This category is very specific and directly aligns with the job responsibilities typically associated with data warehousing, such as managing and developing data storage and retrieval systems. Other available categories do not specifically address the specialized nature of data warehousing.",
+      "confidence": 1.0,
+      "old_role_id": 35,
+      "old_role_name": "data warehousing specialist",
+      "old_role_key": "data warehousing specialists",
+      "new_sub_role_name": "data warehousing specialists"
+    },
+    {
+      "parent_role_id": 34,
+      "parent_role_name": "database administrator",
+      "nameknown": "Database Administrator",
+      "synonyms": [
+        "DBA",
+        "Database Admin",
+        "Database Manager",
+        "Database Specialist",
+        "Data Administrator"
+      ],
+      "reasoning": "The job role 'database administrator' directly matches the parent role 'database administrator' in the provided list. This role involves managing databases, which aligns fully with the responsibilities and job description of a database administrator. Hence, it is the most specific and accurate category for this role.",
+      "confidence": 1.0,
+      "old_role_id": 34,
+      "old_role_name": "database administrator",
+      "old_role_key": "database administrators",
+      "new_sub_role_name": "database administrators"
+    },
+    {
+      "parent_role_id": 49,
+      "parent_role_name": "digital forensics analyst",
+      "nameknown": "Digital Forensics Analyst",
+      "synonyms": [
+        "Digital Forensics Specialist",
+        "Digital Forensic Investigator",
+        "Cyber Forensics Analyst",
+        "Forensic Computer Analyst",
+        "Digital Investigation Analyst"
+      ],
+      "reasoning": "The role 'digital forensics analyst' matches the provided parent role ID 49, which is specifically designated for such positions. This category accurately reflects the expertise required to analyze digital data and perform cyber investigations, making it the most specific and appropriate choice.",
+      "confidence": 1.0,
+      "old_role_id": 49,
+      "old_role_name": "digital forensics analyst",
+      "old_role_key": "digital forensics analysts",
+      "new_sub_role_name": "digital forensics analysts"
+    },
+    {
+      "parent_role_id": 47,
+      "parent_role_name": "fuel cell engineer",
+      "nameknown": "Fuel Cell Engineer",
+      "synonyms": [
+        "Fuel Cell Engineer",
+        "Fuel Cell Specialist",
+        "Fuel Cell Technician",
+        "Fuel Cell Developer",
+        "Hydrogen Engineer"
+      ],
+      "reasoning": "The parent role 'fuel cell engineer' is the most specific and directly relevant category for the job role of a 'fuel cell engineer'. This role involves the development and application of engineering principles specifically tailored to the design and improvement of fuel cells. As such, no other parent category more accurately describes this specialization.",
+      "confidence": 1.0,
+      "old_role_id": 47,
+      "old_role_name": "fuel cell engineer",
+      "old_role_key": "fuel cell engineers",
+      "new_sub_role_name": "fuel cell engineers"
+    },
+    {
+      "parent_role_id": 3,
+      "parent_role_name": "gis technologist",
+      "nameknown": "GIS Technologist",
+      "synonyms": [
+        "GIS Specialist",
+        "Geospatial Technologist",
+        "GIS Expert",
+        "Geoinformatics Specialist",
+        "GIS Analyst"
+      ],
+      "reasoning": "The role of 'gis technologist' directly aligns with the parent role 'gis technologist,' which specifically addresses geospatial information systems technology. The role involves working with geographic information systems, and the tasks typically associated with this field include spatial data analysis, cartography, and geoinformatics. Therefore, the most specific and accurate parent role is ID 3.",
+      "confidence": 1.0,
+      "old_role_id": 3,
+      "old_role_name": "gis technologist",
+      "old_role_key": "geographic information systems technologists and technicians",
+      "new_sub_role_name": "geographic information systems technologists and technicians"
+    },
+    {
+      "parent_role_id": 18,
+      "parent_role_name": "health informatics specialist",
+      "nameknown": "Health Informatics Specialist",
+      "synonyms": [
+        "Clinical Informatics Specialist",
+        "Healthcare IT Specialist",
+        "Medical Informatics Analyst",
+        "E-Health Specialist",
+        "Health Information Specialist"
+      ],
+      "reasoning": "The role of a 'health informatics specialist' directly aligns with the 'health informatics specialist' parent category, as it involves managing and analyzing health data through information technology. This field requires expertise in both healthcare and IT, making this parent role the most specific and representative classification available.",
+      "confidence": 1.0,
+      "old_role_id": 18,
+      "old_role_name": "health informatics specialist",
+      "old_role_key": "health informatics specialists",
+      "new_sub_role_name": "health informatics specialists"
+    },
+    {
+      "parent_role_id": 14,
+      "parent_role_name": "information technology project manager",
+      "nameknown": "IT Project Manager",
+      "synonyms": [
+        "IT Project Manager",
+        "IT PM",
+        "Information Technology Project Lead",
+        "IT Manager",
+        "IT Project Lead"
+      ],
+      "reasoning": "The role 'information technology project manager' directly matches the parent role category 'information technology project manager' (ID 14), making it the most accurate and specific choice. This role involves managing IT projects and teams, which aligns with the job description and responsibilities typically associated with this category.",
+      "confidence": 1.0,
+      "old_role_id": 14,
+      "old_role_name": "information technology project manager",
+      "old_role_key": "information technology project managers",
+      "new_sub_role_name": "information technology project managers"
+    },
+    {
+      "parent_role_id": 25,
+      "parent_role_name": "mechatronics engineer",
+      "nameknown": "Mechatronics Engineer",
+      "synonyms": [
+        "Mechatronics Engineers",
+        "Electromechanical Engineer",
+        "Automation Engineer",
+        "Control Systems Engineer",
+        "Mechanical Systems Engineer"
+      ],
+      "reasoning": "The role 'mechatronics engineer' clearly aligns with the parent role 'mechatronics engineer' as listed, as it encompasses the integration of mechanical, electronic, computer, and control engineering. This multidisciplinary field is accurately represented under this parent category. The synonyms are selected to reflect variations and closely related engineering positions that align with the responsibilities in this field.",
+      "confidence": 1.0,
+      "old_role_id": 25,
+      "old_role_name": "mechatronics engineer",
+      "old_role_key": "mechatronics engineers",
+      "new_sub_role_name": "mechatronics engineers"
+    },
+    {
+      "parent_role_id": 48,
+      "parent_role_name": "microsystems engineer",
+      "nameknown": "Microsystems Engineer",
+      "synonyms": [
+        "Microsystem Engineer",
+        "Micro-systems Engineer",
+        "Micro Systems Engineer",
+        "MEMS Engineer",
+        "Microsystem Design Engineer"
+      ],
+      "reasoning": "The role 'microsystems engineer' matches directly with the available parent role ID 48 labeled as 'microsystems engineer'. This indicates a highly specialized field focusing on the design and development of microsystems and microelectromechanical systems (MEMS). As such, the most specific and accurate category is chosen.",
+      "confidence": 1.0,
+      "old_role_id": 48,
+      "old_role_name": "microsystems engineer",
+      "old_role_key": "microsystems engineers",
+      "new_sub_role_name": "microsystems engineers"
+    },
+    {
+      "parent_role_id": 51,
+      "parent_role_name": "model",
+      "nameknown": "Professional Model",
+      "synonyms": [
+        "Model",
+        "Fashion Model",
+        "Runway Model",
+        "Photo Model",
+        "Catwalk Model"
+      ],
+      "reasoning": "The role 'model' directly matches the provided parent role ID 51, which specifically categorizes the profession of modeling. This task often involves wearing and displaying fashion garments or other products for advertising or promotional purposes. It aligns with the concept of 'model' as a career focused on the physical representation of products.",
+      "confidence": 1.0,
+      "old_role_id": 51,
+      "old_role_name": "model",
+      "old_role_key": "models",
+      "new_sub_role_name": "models"
+    },
+    {
+      "parent_role_id": 17,
+      "parent_role_name": "nanosystems engineer",
+      "nameknown": "Nanosystems Engineer",
+      "synonyms": [
+        "Nano Systems Engineer",
+        "Nanotechnology Engineer",
+        "Nanotech Engineer",
+        "Nanosystem Engineer",
+        "Nano Engineer"
+      ],
+      "reasoning": "The role of a nanosystems engineer is explicitly represented in the list of parent roles provided. Since it directly matches, there is no ambiguity in categorizing it under the same. Nanosystems engineers work with nanoscale materials and systems, aligning closely with the defined scope of the given parent role.",
+      "confidence": 1.0,
+      "old_role_id": 17,
+      "old_role_name": "nanosystems engineer",
+      "old_role_key": "nanosystems engineers",
+      "new_sub_role_name": "nanosystems engineers"
+    },
+    {
+      "parent_role_id": 12,
+      "parent_role_name": "operations research analyst",
+      "nameknown": "Operations Research Analyst",
+      "synonyms": [
+        "Operations Research Analysts",
+        "OR Analyst",
+        "Operations Analyst",
+        "Operations Researcher",
+        "Operational Analyst"
+      ],
+      "reasoning": "The role 'operations research analyst' directly matches with the available parent role 'operations research analyst', ID 12. This role involves employing advanced analytical methods to help organizations solve problems, which aligns precisely with the tasks and functions expected from this category. There is no broader category that encompasses this specificity of function.",
+      "confidence": 1.0,
+      "old_role_id": 12,
+      "old_role_name": "operations research analyst",
+      "old_role_key": "operations research analysts",
+      "new_sub_role_name": "operations research analysts"
+    },
+    {
+      "parent_role_id": 8,
+      "parent_role_name": "penetration tester",
+      "nameknown": "Penetration Tester",
+      "synonyms": [
+        "Pen Tester",
+        "Security Tester",
+        "Ethical Hacker",
+        "Pentester",
+        "Cybersecurity Tester"
+      ],
+      "reasoning": "The role of a 'penetration tester' fits precisely under the 'penetration tester' parent role category. This profession focuses on testing and assessing the security of organizations by simulating cyber attacks, which aligns directly with the responsibilities of this category.",
+      "confidence": 1.0,
+      "old_role_id": 8,
+      "old_role_name": "penetration tester",
+      "old_role_key": "penetration testers",
+      "new_sub_role_name": "penetration testers"
+    },
+    {
+      "parent_role_id": 16,
+      "parent_role_name": "photonics engineer",
+      "nameknown": "Photonics Engineer",
+      "synonyms": [
+        "Optical Engineer",
+        "Laser Engineer",
+        "Photon Engineer",
+        "Fiber Optics Engineer",
+        "Optoelectronics Engineer"
+      ],
+      "reasoning": "The role of a photonics engineer is best categorized under the parent role 'photonics engineer' as it directly deals with the technology and applications surrounding the manipulation of photons, such as optics and lasers. This role involves specialized skills that pertain specifically to this area of engineering, distinguishing it from broader engineering disciplines.",
+      "confidence": 1.0,
+      "old_role_id": 16,
+      "old_role_name": "photonics engineer",
+      "old_role_key": "photonics engineers",
+      "new_sub_role_name": "photonics engineers"
+    },
+    {
+      "parent_role_id": 33,
+      "parent_role_name": "quality control analyst",
+      "nameknown": "Quality Control Analyst",
+      "synonyms": [
+        "QC Analyst",
+        "Quality Analyst",
+        "Quality Control Specialist",
+        "QC Specialist",
+        "Quality Assurance Analyst"
+      ],
+      "reasoning": "The role of 'quality control analyst' is explicitly listed among the available parent roles, making it the most specific and accurate match. This role typically involves ensuring that products meet certain thresholds of acceptability, which aligns perfectly with the responsibilities of a Quality Control Analyst.",
+      "confidence": 1.0,
+      "old_role_id": 33,
+      "old_role_name": "quality control analyst",
+      "old_role_key": "quality control analysts",
+      "new_sub_role_name": "quality control analysts"
+    },
+    {
+      "parent_role_id": 2,
+      "parent_role_name": "rfid specialist",
+      "nameknown": "RFID Specialist",
+      "synonyms": [
+        "RFID Technician",
+        "Radio Frequency Identification Specialist",
+        "RFID Expert",
+        "RFID Consultant",
+        "RFID Analyst"
+      ],
+      "reasoning": "The role 'rfid specialist' matches directly with the available parent role with ID 2, which is already specified as 'rfid specialist'. This indicates that the role is specifically geared towards individuals with expertise in radio frequency identification technology, which is a specialized field of work. Thus, choosing this specific category accurately represents the job role.",
+      "confidence": 1.0,
+      "old_role_id": 2,
+      "old_role_name": "rfid specialist",
+      "old_role_key": "radio frequency identification device specialists",
+      "new_sub_role_name": "radio frequency identification device specialists"
+    },
+    {
+      "parent_role_id": 4,
+      "parent_role_name": "remote sensing scientist",
+      "nameknown": "Remote Sensing Scientist",
+      "synonyms": [
+        "Remote Sensing Specialist",
+        "RS Scientist",
+        "Remote Sensing Analyst",
+        "Remote Sensing Engineer",
+        "Geospatial Scientist"
+      ],
+      "reasoning": "The role 'remote sensing scientist' aligns directly with the provided parent role of the same name, indicating a match. This field involves analyzing data from satellite and airborne sensors, fitting the criteria of the predefined category for remote sensing. There are no other parent roles that cover this specific area of expertise, making it the most accurate choice.",
+      "confidence": 1.0,
+      "old_role_id": 4,
+      "old_role_name": "remote sensing scientist",
+      "old_role_key": "remote sensing scientists and technologists",
+      "new_sub_role_name": "remote sensing scientists and technologists"
+    },
+    {
+      "parent_role_id": 5,
+      "parent_role_name": "robotics engineers",
+      "nameknown": "Robotics Engineer",
+      "synonyms": [
+        "Robotic Engineer",
+        "Roboticist",
+        "Automation Engineer",
+        "Robotics Developer",
+        "Mechanical Robotics Engineer"
+      ],
+      "reasoning": "The role 'robotics engineers' directly matches the parent role name 'robotics engineers', making it the most accurate classification. This role typically involves designing and developing robotic systems, aligning with the job's functions.",
+      "confidence": 1.0,
+      "old_role_id": 5,
+      "old_role_name": "robotics engineers",
+      "old_role_key": "robotics engineers",
+      "new_sub_role_name": "robotics engineers"
+    },
+    {
+      "parent_role_id": 45,
+      "parent_role_name": "robotics technician",
+      "nameknown": "Robotics Technician",
+      "synonyms": [
+        "Robot Technician",
+        "Robotics Tech",
+        "Robotics Specialist",
+        "Automation Technician",
+        "Robotics Support"
+      ],
+      "reasoning": "The role 'robotics technician' directly corresponds to the provided parent role with ID 45, which is explicitly named 'robotics technician'. This category most accurately reflects the technical nature of the work involved in maintaining and repairing robotics systems. Therefore, it aligns precisely with the expertise and duties expected in this profession.",
+      "confidence": 1.0,
+      "old_role_id": 45,
+      "old_role_name": "robotics technician",
+      "old_role_key": "robotics technicians",
+      "new_sub_role_name": "robotics technicians"
+    },
+    {
+      "parent_role_id": 26,
+      "parent_role_name": "security management specialist",
+      "nameknown": "Security Management Specialist",
+      "synonyms": [
+        "Security Specialist",
+        "Security Manager",
+        "Protection Specialist",
+        "Risk Management Specialist",
+        "Safety Manager"
+      ],
+      "reasoning": "The role 'security management specialist' aligns directly with the parent role 'security management specialist'. This category encompasses roles focused on managing security measures to protect organizational assets. Given the specificity of the role provided, it shares a direct correspondence in responsibilities and industry usage.",
+      "confidence": 1.0,
+      "old_role_id": 26,
+      "old_role_name": "security management specialist",
+      "old_role_key": "security management specialists",
+      "new_sub_role_name": "security management specialists"
+    },
+    {
+      "parent_role_id": 29,
+      "parent_role_name": "statistical assistant",
+      "nameknown": "Statistical Assistant",
+      "synonyms": [
+        "Statistics Assistant",
+        "Stat Assistant",
+        "Statistical Analyst Assistant",
+        "Statistical Research Assistant",
+        "Statistics Aide"
+      ],
+      "reasoning": "The role 'statistical assistant' directly matches the provided parent role 'statistical assistant' with ID 29. This classification is the most specific and accurate fit for the job role, as it specifically falls within the domain of statistics support work and does not fully align with higher-level or unrelated analytics roles.",
+      "confidence": 1.0,
+      "old_role_id": 29,
+      "old_role_name": "statistical assistant",
+      "old_role_key": "statistical assistants",
+      "new_sub_role_name": "statistical assistants"
+    },
+    {
+      "parent_role_id": 30,
+      "parent_role_name": "statistician",
+      "nameknown": "Statistician",
+      "synonyms": [
+        "Statistician",
+        "Data Analyst",
+        "Quantitative Analyst",
+        "Stat Analyst",
+        "Statistics Professional"
+      ],
+      "reasoning": "The role 'statistician' aligns directly with the parent role 'statistician', which is specifically designed for professionals who analyze, interpret, and apply statistical methods. It is distinct from related roles like biostatistician or data scientist, and directly corresponds to its own category.",
+      "confidence": 1.0,
+      "old_role_id": 30,
+      "old_role_name": "statistician",
+      "old_role_key": "statisticians",
+      "new_sub_role_name": "statisticians"
+    },
+    {
+      "parent_role_id": 27,
+      "parent_role_name": "telecommunications engineering specialist",
+      "nameknown": "Telecommunications Engineering Specialist",
+      "synonyms": [
+        "Telecom Engineer",
+        "Telecom Specialist",
+        "Telecommunications Engineer",
+        "Telecommunications Specialist",
+        "Telecom Expert"
+      ],
+      "reasoning": "The role 'telecommunications engineering specialist' most directly aligns with the specific parent category of the same name, which encompasses all specialized engineering roles in the telecommunications field. This classification ensures a precise match, capturing the technical and specialized nature of the position, essential in designing and managing telecom systems.",
+      "confidence": 1.0,
+      "old_role_id": 27,
+      "old_role_name": "telecommunications engineering specialist",
+      "old_role_key": "telecommunications engineering specialists",
+      "new_sub_role_name": "telecommunications engineering specialists"
+    },
+    {
+      "parent_role_id": 41,
+      "parent_role_name": "validation engineer",
+      "nameknown": "Validation Engineer",
+      "synonyms": [
+        "Validation Engineers",
+        "Validation Specialist",
+        "QA Engineer",
+        "Quality Assurance Engineer",
+        "Compliance Engineer"
+      ],
+      "reasoning": "The role 'validation engineer' directly matches the parent role ID 41, which is 'validation engineer'. This category is the most specific and accurately represents the job function, focusing on ensuring that products meet specified quality and performance standards. Validation engineers work in various industries, ensuring reliable operation of processes, systems, or products.",
+      "confidence": 1.0,
+      "old_role_id": 41,
+      "old_role_name": "validation engineer",
+      "old_role_key": "validation engineers",
+      "new_sub_role_name": "validation engineers"
+    },
+    {
+      "parent_role_id": 50,
+      "parent_role_name": "video game designer",
+      "nameknown": "Video Game Designer",
+      "synonyms": [
+        "Game Designer",
+        "Video Game Developer",
+        "Gaming Designer",
+        "Video Game Creator",
+        "Game Developer"
+      ],
+      "reasoning": "The role 'video game designer' fits precisely within the category with the same name (ID 50), which is specifically dedicated to roles involving the creation and design of video games. This category captures the unique blend of creativity, technical skill, and industry-specific knowledge required for this profession.",
+      "confidence": 1.0,
+      "old_role_id": 50,
+      "old_role_name": "video game designer",
+      "old_role_key": "video game designers",
+      "new_sub_role_name": "video game designers"
+    },
+    {
+      "parent_role_id": 43,
+      "parent_role_name": "web administrator",
+      "nameknown": "Web Administrator",
+      "synonyms": [
+        "Website Administrator",
+        "Web Admin",
+        "Site Administrator",
+        "Internet Administrator",
+        "Webmaster"
+      ],
+      "reasoning": "The job role 'web administrator' directly matches the parent role ID 43, which is specifically designated for web administrators. This title is distinct from related fields such as web development or web design due to its focus on server and network management for web hosting. Therefore, the parent role category is the most accurate for this position.",
+      "confidence": 1.0,
+      "old_role_id": 43,
+      "old_role_name": "web administrator",
+      "old_role_key": "web administrators",
+      "new_sub_role_name": "web administrators"
+    },
+    {
+      "parent_role_id": 32,
+      "parent_role_name": "web developer",
+      "nameknown": "Web Developer",
+      "synonyms": [
+        "Web Developers",
+        "Frontend Developer",
+        "Back-End Developer",
+        "Fullstack Developer",
+        "Website Developer"
+      ],
+      "reasoning": "The role 'web developer' directly matches the parent role 'web developer'. This category specifically covers professionals involved in building and maintaining websites and web applications, which is what a web developer typically does. Thus, it is the most accurate classification for this role.",
+      "confidence": 1.0,
+      "old_role_id": 32,
+      "old_role_name": "web developer",
+      "old_role_key": "web developers",
+      "new_sub_role_name": "web developers"
+    }
+  ],
+  "summary": {
+    "successfully_mapped": 36,
+    "failed_mappings": 0,
+    "avg_confidence": 1.0
+  }
+}

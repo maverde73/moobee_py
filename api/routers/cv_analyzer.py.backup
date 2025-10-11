@@ -1,0 +1,517 @@
+"""
+CV Analyzer Router - FastAPI
+Analisi CV completa con estrazione skills, ruoli e seniority
+
+Author: AI Assistant
+Date: 5 October 2025, 18:15
+"""
+
+from fastapi import APIRouter, UploadFile, File, HTTPException, Form
+from fastapi.responses import JSONResponse
+from typing import Optional, Dict, Any, List
+import os
+import sys
+from pathlib import Path
+import asyncio
+from datetime import datetime
+import json
+import logging
+import tempfile
+
+# Imports from "nuove funzioni" directory (path configured in start_api_server.py)
+from AI.cv_skills_extractor.cv_pipelines import AnalysisCV
+from AI.cv_skills_extractor.cv_extractors_mvp import (
+    extract_personal_info_simple,
+    extract_education_simple,
+    extract_work_experience_simple,
+    extract_languages_simple,
+    extract_certifications_simple,
+    extract_domain_knowledge
+)
+from AI.config.config_chain import embeddings, llm_class, llm_desc, llm_vector
+from pydantic import BaseModel
+from langchain_openai import ChatOpenAI
+
+# Logger setup
+logger = logging.getLogger(__name__)
+
+# Router initialization
+router = APIRouter(
+    prefix="/cv-analyzer",
+    tags=["CV Analysis"],
+    responses={404: {"description": "Not found"}},
+)
+
+
+# Pydantic models for request/response
+class AnalysisRequest(BaseModel):
+    """Request model for CV analysis"""
+    cv_text: str
+    parallel: bool = True
+    which: str = "both"  # "skills", "role", "both"
+
+
+class AnalysisResponse(BaseModel):
+    """Response model for CV analysis - Complete extraction"""
+    success: bool
+    filename: Optional[str] = None
+    file_size_bytes: Optional[int] = None
+    processing_time: float
+    extraction_date: str
+
+    # MVP Data (Personal Info, Education, Work Experience, Languages, Certifications, Domain Knowledge)
+    personal_info: Optional[Dict[str, Any]] = None
+    education: Optional[List[Dict[str, Any]]] = None
+    work_experience: Optional[List[Dict[str, Any]]] = None
+    languages: Optional[List[Dict[str, Any]]] = None
+    certifications: Optional[List[Dict[str, Any]]] = None
+    domain_knowledge: Optional[Dict[str, List[str]]] = None
+
+    # AI Analysis Data (Skills and Role)
+    skills: Optional[Dict[str, Any]] = None
+    role: Optional[Dict[str, Any]] = None
+
+    # Raw Extracted Text and Token Metrics (for database storage)
+    extracted_text: Optional[str] = None
+    llm_tokens_used: Optional[int] = None
+    extraction_cost: Optional[float] = None  # Cost in USD
+    llm_model_used: Optional[str] = None
+
+    error: Optional[str] = None
+
+
+# Initialize AnalysisCV instance (singleton)
+analysis_cv = None
+
+
+def get_analysis_instance():
+    """Get or create AnalysisCV singleton instance"""
+    global analysis_cv
+    if analysis_cv is None:
+        # Qdrant configuration
+        qdrant_url = "https://qdrant-production-31f8.up.railway.app"
+
+        analysis_cv = AnalysisCV(
+            llm_role=llm_class,
+            llm_extract=llm_class,
+            llm_desc=llm_desc,
+            llm_vector=llm_vector,
+            embeddings=embeddings,  # CRITICAL: Pass embeddings for Qdrant vector search
+            vs_endpoint_name=qdrant_url,
+            vs_index_fullname="extended_descriptions_skills"
+        )
+    return analysis_cv
+
+
+def extract_text_from_file(file_path: str) -> str:
+    """
+    Extract text from PDF or DOCX file properly using appropriate libraries
+
+    Args:
+        file_path: Path to PDF or DOCX file
+
+    Returns:
+        Extracted text as string
+
+    Raises:
+        ValueError: If file type is not supported
+    """
+    # Import PDF/DOCX libraries
+    try:
+        from pypdf import PdfReader
+    except ImportError:
+        from PyPDF2 import PdfReader
+
+    try:
+        from docx import Document as DocxDocument
+    except ImportError:
+        DocxDocument = None
+
+    file_lower = file_path.lower()
+
+    if file_lower.endswith('.pdf'):
+        # Extract text from PDF using PyPDF2/pypdf
+        try:
+            reader = PdfReader(file_path)
+            text = ""
+            for page in reader.pages:
+                page_text = page.extract_text()
+                if page_text:
+                    text += page_text + "\n"
+            return text.strip()
+        except Exception as e:
+            raise ValueError(f"Failed to extract text from PDF: {str(e)}")
+
+    elif file_lower.endswith('.docx'):
+        # Extract text from DOCX
+        if DocxDocument is None:
+            raise ValueError("python-docx library not installed. Cannot process DOCX files.")
+        try:
+            doc = DocxDocument(file_path)
+            text = "\n".join([paragraph.text for paragraph in doc.paragraphs])
+            return text.strip()
+        except Exception as e:
+            raise ValueError(f"Failed to extract text from DOCX: {str(e)}")
+
+    elif file_lower.endswith('.txt'):
+        # Plain text file
+        try:
+            with open(file_path, 'r', encoding='utf-8', errors='ignore') as f:
+                return f.read()
+        except Exception as e:
+            raise ValueError(f"Failed to read text file: {str(e)}")
+
+    else:
+        raise ValueError(f"Unsupported file type: {file_path}. Only PDF, DOCX, and TXT are supported.")
+
+
+@router.post("/analyze-text", response_model=AnalysisResponse)
+async def analyze_cv_text(request: AnalysisRequest):
+    """
+    Analyze CV from raw text input
+
+    Args:
+        request: AnalysisRequest with cv_text and options
+
+    Returns:
+        AnalysisResponse with skills and role data
+
+    Example:
+        ```bash
+        curl -X POST "http://localhost:8001/api/v1/cv-analyzer/analyze-text" \
+          -H "Content-Type: application/json" \
+          -d '{"cv_text": "Software Developer with 5 years experience in Python..."}'
+        ```
+    """
+    try:
+        start_time = datetime.now()
+
+        # Get analysis instance
+        analysis = get_analysis_instance()
+
+        # Run analysis
+        result = await analysis.run(
+            cv_text=request.cv_text,
+            parallel=request.parallel,
+            which=request.which
+        )
+
+        # Calculate processing time
+        end_time = datetime.now()
+        processing_time = (end_time - start_time).total_seconds()
+
+        return AnalysisResponse(
+            success=True,
+            processing_time=processing_time,
+            extraction_date=end_time.isoformat(),
+            skills=result.get("skills"),
+            role=result.get("role")
+        )
+
+    except Exception as e:
+        raise HTTPException(
+            status_code=500,
+            detail=f"CV analysis failed: {str(e)}"
+        )
+
+
+@router.post("/analyze-file", response_model=AnalysisResponse)
+async def analyze_cv_file(
+    file: UploadFile = File(...),
+    parallel: bool = Form(True),
+    which: str = Form("both")
+):
+    """
+    Analyze CV from uploaded file (PDF, DOCX, TXT)
+
+    Args:
+        file: Uploaded CV file
+        parallel: Run skills and role extraction in parallel
+        which: What to extract - "skills", "role", or "both"
+
+    Returns:
+        AnalysisResponse with extracted data
+
+    Example:
+        ```bash
+        curl -X POST "http://localhost:8001/api/v1/cv-analyzer/analyze-file" \
+          -F "file=@cv.pdf" \
+          -F "parallel=true" \
+          -F "which=both"
+        ```
+    """
+    temp_file_path = None
+
+    try:
+        start_time = datetime.now()
+
+        # Validate file type
+        allowed_extensions = ['.pdf', '.docx', '.doc', '.txt']
+        file_ext = Path(file.filename).suffix.lower()
+
+        if file_ext not in allowed_extensions:
+            raise HTTPException(
+                status_code=400,
+                detail=f"File type {file_ext} not supported. Allowed: {allowed_extensions}"
+            )
+
+        # Save uploaded file temporarily
+        temp_dir = Path("/tmp/cv_uploads")
+        temp_dir.mkdir(exist_ok=True)
+
+        temp_file_path = temp_dir / f"{datetime.now().strftime('%Y%m%d_%H%M%S')}_{file.filename}"
+
+        with open(temp_file_path, "wb") as f:
+            content = await file.read()
+            f.write(content)
+
+        # Extract text from file (NOW PROPERLY USING PyPDF2)
+        logger.info(f"Extracting text from {file.filename} ({file_ext})")
+        cv_text = extract_text_from_file(str(temp_file_path))
+
+        logger.info(f"Extracted {len(cv_text)} characters")
+        logger.info(f"First 500 chars: {cv_text[:500]}")
+
+        # Validate extracted text
+        if not cv_text or len(cv_text) < 100:
+            raise HTTPException(
+                status_code=400,
+                detail=f"Extracted text too short ({len(cv_text)} chars). File may be corrupted or empty."
+            )
+
+        # Initialize LLM for MVP extractors
+        llm_mvp = ChatOpenAI(
+            model="gpt-4",
+            temperature=0,
+            openai_api_key=os.getenv('OPENAI_API_KEY')
+        )
+
+        # STEP 1: Extract MVP data (Personal Info, Education, Work Experience)
+        try:
+            logger.info("Extracting personal info...")
+            personal_info = await extract_personal_info_simple(cv_text, llm_mvp)
+            logger.info(f"Personal info extracted: {personal_info.get('full_name', 'N/A')}")
+        except Exception as e:
+            logger.error(f"Failed to extract personal info: {e}")
+            personal_info = None
+
+        try:
+            logger.info("Extracting education...")
+            education = await extract_education_simple(cv_text, llm_mvp)
+            logger.info(f"Education extracted: {len(education)} entries")
+        except Exception as e:
+            logger.error(f"Failed to extract education: {e}")
+            education = []
+
+        try:
+            logger.info("Extracting work experience...")
+            work_experience = await extract_work_experience_simple(cv_text, llm_mvp)
+            logger.info(f"Work experience extracted: {len(work_experience)} entries")
+        except Exception as e:
+            logger.error(f"Failed to extract work experience: {e}")
+            work_experience = []
+
+        try:
+            logger.info("Extracting languages...")
+            languages = await extract_languages_simple(cv_text, llm_mvp)
+            logger.info(f"Languages extracted: {len(languages)} entries")
+        except Exception as e:
+            logger.error(f"Failed to extract languages: {e}")
+            languages = []
+
+        try:
+            logger.info("Extracting certifications...")
+            certifications = await extract_certifications_simple(cv_text, llm_mvp)
+            logger.info(f"Certifications extracted: {len(certifications)} entries")
+        except Exception as e:
+            logger.error(f"Failed to extract certifications: {e}")
+            certifications = []
+
+        try:
+            logger.info("Extracting domain knowledge...")
+            domain_knowledge = await extract_domain_knowledge(cv_text, llm_mvp)
+            logger.info(f"Domain knowledge extracted: {sum(len(v) for v in domain_knowledge.values())} total entries")
+        except Exception as e:
+            logger.error(f"Failed to extract domain knowledge: {e}")
+            domain_knowledge = {}
+
+        # STEP 2: Get analysis instance for skills/role
+        try:
+            logger.info("Getting AnalysisCV instance...")
+            analysis = get_analysis_instance()
+            logger.info("AnalysisCV instance created successfully")
+        except Exception as e:
+            logger.error(f"Failed to get AnalysisCV instance: {e}", exc_info=True)
+            raise
+
+        # STEP 3: Run AI analysis (skills + role)
+        try:
+            logger.info(f"Running AI analysis (which={which}, parallel={parallel})")
+            result = await analysis.run(
+                cv_text=cv_text,
+                parallel=parallel,
+                which=which
+            )
+            logger.info(f"AI analysis completed. Result keys: {list(result.keys())}")
+
+            # Log errors if present
+            if "errors" in result:
+                logger.error(f"❌ ERRORS OCCURRED DURING ANALYSIS:")
+                for key, error in result["errors"].items():
+                    logger.error(f"   {key}: {error}")
+
+        except Exception as e:
+            logger.error(f"AI analysis failed: {e}", exc_info=True)
+            # Return partial results with error
+            result = {"skills": None, "role": None, "error": str(e)}
+
+        # Calculate processing time
+        end_time = datetime.now()
+        processing_time = (end_time - start_time).total_seconds()
+
+        logger.info(f"Analysis complete in {processing_time:.2f}s")
+        logger.info(f"Skills extracted: {len(result.get('skills', {}).get('extracted_skills', []))}")
+        logger.info(f"Role identified: {result.get('role', {}).get('matched_sub_role', 'N/A')}")
+
+        # Extract token tracking data from result (now included by AnalysisCV)
+        total_tokens = result.get("tokens_used", 0)
+        extraction_cost = result.get("extraction_cost", 0.0)
+        token_breakdown = result.get("token_breakdown", {})
+
+        # Log token usage
+        logger.info(f"Token usage - Total: {total_tokens}, Cost: ${extraction_cost:.6f}")
+        if token_breakdown:
+            logger.info(f"Token breakdown: {token_breakdown}")
+
+        return AnalysisResponse(
+            success=True,
+            filename=file.filename,
+            file_size_bytes=len(content),
+            processing_time=processing_time,
+            extraction_date=end_time.isoformat(),
+
+            # MVP Data
+            personal_info=personal_info,
+            education=education,
+            work_experience=work_experience,
+            languages=languages,
+            certifications=certifications,
+            domain_knowledge=domain_knowledge,
+
+            # AI Analysis Data
+            skills=result.get("skills"),
+            role=result.get("role"),
+
+            # Raw Text and Token Metrics (automatically tracked by AnalysisCV)
+            extracted_text=cv_text,
+            llm_tokens_used=total_tokens if total_tokens > 0 else None,
+            extraction_cost=extraction_cost if extraction_cost > 0 else None,
+            llm_model_used="gpt-4"  # Default model used by AnalysisCV
+        )
+
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(
+            status_code=500,
+            detail=f"CV file analysis failed: {str(e)}"
+        )
+    finally:
+        # Cleanup temp file
+        if temp_file_path and os.path.exists(temp_file_path):
+            os.remove(temp_file_path)
+
+
+@router.get("/health")
+async def health_check():
+    """
+    Health check endpoint for CV analyzer service
+
+    Returns:
+        Status of the service and dependencies
+    """
+    try:
+        # Check if analysis instance can be created
+        analysis = get_analysis_instance()
+
+        return {
+            "status": "healthy",
+            "service": "cv-analyzer",
+            "qdrant_configured": True,
+            "llm_configured": True,
+            "timestamp": datetime.now().isoformat()
+        }
+    except Exception as e:
+        return JSONResponse(
+            status_code=503,
+            content={
+                "status": "unhealthy",
+                "service": "cv-analyzer",
+                "error": str(e),
+                "timestamp": datetime.now().isoformat()
+            }
+        )
+
+
+@router.get("/stats")
+async def get_stats():
+    """
+    Get statistics about the CV analyzer system
+
+    Returns:
+        Configuration and collection info
+    """
+    try:
+        analysis = get_analysis_instance()
+
+        return {
+            "collections": {
+                "skills": "extended_descriptions_skills",
+                "roles": "role_sub_role_vs"
+            },
+            "configuration": {
+                "metadata_keys_skills": ["Skill"],
+                "entity_key_skills": "Skill",
+                "id_key_skills": "id",
+                "metadata_keys_roles": ["sub_role"],
+                "entity_key_roles": "sub_role",
+                "id_key_roles": "id_sub_role"
+            },
+            "models": {
+                "role_classification": "llm_class",
+                "skills_extraction": "llm_class",
+                "description_generation": "llm_desc",
+                "vector_search": "llm_vector"
+            },
+            "timestamp": datetime.now().isoformat()
+        }
+    except Exception as e:
+        raise HTTPException(
+            status_code=500,
+            detail=f"Failed to get stats: {str(e)}"
+        )
+
+
+# Example usage in documentation
+"""
+# Example 1: Analyze CV text
+curl -X POST "http://localhost:8001/api/v1/cv-analyzer/analyze-text" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "cv_text": "Software Developer Jr with 1.5 years experience in Java, Spring Boot...",
+    "parallel": true,
+    "which": "both"
+  }'
+
+# Example 2: Analyze CV file
+curl -X POST "http://localhost:8001/api/v1/cv-analyzer/analyze-file" \
+  -F "file=@cv_cristian.pdf" \
+  -F "parallel=true" \
+  -F "which=both"
+
+# Example 3: Health check
+curl http://localhost:8001/api/v1/cv-analyzer/health
+
+# Example 4: Get stats
+curl http://localhost:8001/api/v1/cv-analyzer/stats
+"""

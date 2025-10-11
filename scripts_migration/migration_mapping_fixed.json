@@ -1,0 +1,666 @@
+{
+  "migration_date": "2025-10-03T01:07:56.346841",
+  "total_roles_migrated": 36,
+  "llm_provider": "openai",
+  "llm_model": "gpt-5",
+  "migrations": [
+    {
+      "parent_role_id": 23,
+      "parent_role_name": "computer and information research scientist",
+      "nameknown": "Bioinformatics Scientist",
+      "synonyms": [
+        "Bioinformatician",
+        "Bioinformatics Research Scientist",
+        "Computational Biologist",
+        "Computational Genomics Scientist",
+        "Genomics Data Scientist",
+        "NGS Data Scientist",
+        "Bioinformatics Scientists"
+      ],
+      "reasoning": "Bioinformatics scientists develop and apply novel computational methods, algorithms, and data analysis techniques to solve complex biological problems, which aligns with the research-driven scope of Computer and Information Research Scientists. The role focuses on advancing computing and information science within a scientific domain rather than on software product engineering or systems administration.",
+      "confidence": 0.9,
+      "old_role_id": 37,
+      "old_role_name": "bioinformatics scientist",
+      "old_role_key": "bioinformatics scientists",
+      "new_sub_role_name": "bioinformatics scientists"
+    },
+    {
+      "parent_role_id": 44,
+      "parent_role_name": "software developer",
+      "nameknown": "Bioinformatics Technician",
+      "synonyms": [
+        "Bioinformatics Tech",
+        "Bioinformatics Technicians",
+        "Computational Biology Technician",
+        "Bioinformatics Lab Technician",
+        "Bioinformatics Technologist"
+      ],
+      "reasoning": "Bioinformatics technicians typically write and maintain scripts, configure and run pipelines, and support software/tools used for computational biology analyses—activities that align with the broader software development domain. This parent is more general than the bioinformatics specialty while still capturing the core responsibilities of coding, tooling, and workflow maintenance; categories like research scientist or database architect are less appropriate for a technician role.",
+      "confidence": 0.82,
+      "old_role_id": 11,
+      "old_role_name": "bioinformatics technician",
+      "old_role_key": "bioinformatics technicians",
+      "new_sub_role_name": "bioinformatics technicians"
+    },
+    {
+      "parent_role_id": 23,
+      "parent_role_name": "computer and information research scientist",
+      "nameknown": "Biostatistician",
+      "synonyms": [
+        "Biostatisticians",
+        "Medical Statistician",
+        "Clinical Statistician",
+        "Biometrics Statistician",
+        "Biostatistics Scientist"
+      ],
+      "reasoning": "Among the available parent categories, the closest broader fit is computer and information research scientist, as biostatisticians conduct scientific research using advanced statistical methods and computational tools, often developing models and algorithms in languages like R, SAS, or Python. Other options (e.g., software developer, database architect) emphasize engineering or infrastructure rather than research-focused statistical science.",
+      "confidence": 0.78,
+      "old_role_id": 38,
+      "old_role_name": "biostatistician",
+      "old_role_key": "biostatisticians",
+      "new_sub_role_name": "biostatisticians"
+    },
+    {
+      "parent_role_id": 44,
+      "parent_role_name": "software developer",
+      "nameknown": "Blockchain Engineer",
+      "synonyms": [
+        "Blockchain Engineers",
+        "Blockchain Developer",
+        "Blockchain Dev",
+        "Smart Contract Engineer",
+        "Web3 Engineer"
+      ],
+      "reasoning": "Blockchain engineers primarily design, build, and maintain software systems such as smart contracts, decentralized applications, and distributed ledger platforms. Their core work aligns with software development practices, making 'software developer' the appropriate broader parent category.",
+      "confidence": 0.92,
+      "old_role_id": 7,
+      "old_role_name": "blockchain engineers",
+      "old_role_key": "blockchain engineers",
+      "new_sub_role_name": "blockchain engineers"
+    },
+    {
+      "parent_role_id": 19,
+      "parent_role_name": "computer systems analyst",
+      "nameknown": "Business Intelligence Analyst",
+      "synonyms": [
+        "BI Analyst",
+        "Business Intelligence Analysts",
+        "Business Intelligence Specialist",
+        "Reporting Analyst",
+        "MI Analyst"
+      ],
+      "reasoning": "Business intelligence analysts analyze organizational data and IT systems to derive insights, define requirements, and improve decision-making—core functions of the broader computer systems analyst role. They work at the intersection of business needs and technical data systems (e.g., reporting, data warehouses), aligning more with systems analysis than with software development or database architecture.",
+      "confidence": 0.88,
+      "old_role_id": 22,
+      "old_role_name": "business intelligence analyst",
+      "old_role_key": "business intelligence analysts",
+      "new_sub_role_name": "business intelligence analysts"
+    },
+    {
+      "parent_role_id": 15,
+      "parent_role_name": "computer systems engineer",
+      "nameknown": "Computer Hardware Engineer",
+      "synonyms": [
+        "Hardware Engineer",
+        "Hardware Design Engineer",
+        "Computer Hardware Engineers",
+        "HW Engineer",
+        "Computer Hardware Designer"
+      ],
+      "reasoning": "Computer hardware engineers design and develop physical computing components and integrated systems. The broad existing umbrella that covers engineering of computer systems across hardware and software in the database is 'computer systems engineer.' Since there is no dedicated hardware parent available, this is the most appropriate broader category.",
+      "confidence": 0.82,
+      "old_role_id": 28,
+      "old_role_name": "computer hardware engineer",
+      "old_role_key": "computer hardware engineers",
+      "new_sub_role_name": "computer hardware engineers"
+    },
+    {
+      "parent_role_id": 1,
+      "parent_role_name": "network and computer systems administrator",
+      "nameknown": "Computer Network Support Specialist",
+      "synonyms": [
+        "Network Support Specialist",
+        "Computer Network Support Specialists",
+        "Network Support Technician",
+        "Network Support Engineer",
+        "NOC Technician"
+      ],
+      "reasoning": "This role focuses on troubleshooting, maintaining, and supporting network infrastructure for users and systems. Network and computer systems administrators oversee the broader operation, configuration, and maintenance of networks, which encompasses support activities. Thus, the support specialist is a sub-role under the broader administrative category.",
+      "confidence": 0.9,
+      "old_role_id": 24,
+      "old_role_name": "computer network support specialist",
+      "old_role_key": "computer network support specialists",
+      "new_sub_role_name": "computer network support specialists"
+    },
+    {
+      "parent_role_id": 39,
+      "parent_role_name": "computer programmer",
+      "nameknown": "CNC Programmer",
+      "synonyms": [
+        "Computer Numerical Control Programmer",
+        "CNC Programming Specialist",
+        "CAM Programmer",
+        "G-code Programmer",
+        "CNC Programmers"
+      ],
+      "reasoning": "CNC programmers write and optimize code/toolpaths (often G-code) to control CNC machinery, which is a specialized form of programming. Among the available categories, 'computer programmer' is the broad, existing parent that encompasses professionals who write code, even when the target is machinery rather than general-purpose applications.",
+      "confidence": 0.87,
+      "old_role_id": 6,
+      "old_role_name": "cnc programmers",
+      "old_role_key": "computer numerically controlled tool programmers",
+      "new_sub_role_name": "computer numerically controlled tool programmers"
+    },
+    {
+      "parent_role_id": 23,
+      "parent_role_name": "computer and information research scientist",
+      "nameknown": "Data Scientist",
+      "synonyms": [
+        "Data Scientists",
+        "DS",
+        "Machine Learning Scientist",
+        "ML Scientist",
+        "Research Data Scientist"
+      ],
+      "reasoning": "Data scientists apply advanced computational methods, machine learning, and statistical research to derive insights and build predictive models, closely aligning with the research-focused computing domain. Among existing categories, computer and information research scientist is the broadest established parent for roles developing novel algorithms and data-driven solutions rather than primarily building application software or managing databases.",
+      "confidence": 0.8,
+      "old_role_id": 42,
+      "old_role_name": "data scientist",
+      "old_role_key": "data scientists",
+      "new_sub_role_name": "data scientists"
+    },
+    {
+      "parent_role_id": 10,
+      "parent_role_name": "database architect",
+      "nameknown": "Data Warehousing Specialist",
+      "synonyms": [
+        "Data Warehouse Specialist",
+        "Data Warehouse Engineer",
+        "Data Warehouse Developer",
+        "ETL Developer",
+        "DWH Specialist"
+      ],
+      "reasoning": "Data warehousing specialists design, build, and optimize data warehouse solutions, including schemas, ETL pipelines, and performance tuning—activities that fall under the broader remit of database architecture. The Database Architect category encompasses the planning and structuring of large-scale data systems, including warehouses and marts, making it the most appropriate existing parent. This role is not primarily managerial or purely programming-focused, further supporting this classification.",
+      "confidence": 0.9,
+      "old_role_id": 35,
+      "old_role_name": "data warehousing specialist",
+      "old_role_key": "data warehousing specialists",
+      "new_sub_role_name": "data warehousing specialists"
+    },
+    {
+      "parent_role_id": 10,
+      "parent_role_name": "database architect",
+      "nameknown": "Database Administrator",
+      "synonyms": [
+        "DBA",
+        "Database Admin",
+        "Database Administrators",
+        "SQL Database Administrator",
+        "Oracle DBA"
+      ],
+      "reasoning": "Database administrators specialize in operating, maintaining, and securing databases, which fits under the broader database discipline led by database architects who design and govern database structures and strategy. Among the available categories, Database Architect is the most domain-specific and hierarchically broader parent compared to general IT or software roles.",
+      "confidence": 0.93,
+      "old_role_id": 34,
+      "old_role_name": "database administrator",
+      "old_role_key": "database administrators",
+      "new_sub_role_name": "database administrators"
+    },
+    {
+      "parent_role_id": 36,
+      "parent_role_name": "information security analyst",
+      "nameknown": "Digital Forensics Analyst",
+      "synonyms": [
+        "Computer Forensics Analyst",
+        "Forensic Computer Analyst",
+        "Digital Forensic Examiner",
+        "DFIR Analyst",
+        "Digital Forensics Analysts"
+      ],
+      "reasoning": "Digital forensics analysts investigate security incidents, collect and analyze digital evidence, and support incident response—core activities within cybersecurity analysis. These duties align with the broader Information Security Analyst category rather than engineering or managerial roles.",
+      "confidence": 0.96,
+      "old_role_id": 49,
+      "old_role_name": "digital forensics analyst",
+      "old_role_key": "digital forensics analysts",
+      "new_sub_role_name": "digital forensics analysts"
+    },
+    {
+      "parent_role_id": 15,
+      "parent_role_name": "computer systems engineer",
+      "nameknown": "Fuel Cell Engineer",
+      "synonyms": [
+        "Fuel Cell Systems Engineer",
+        "Hydrogen Fuel Cell Engineer",
+        "Fuel Cell Stack Engineer",
+        "PEM Fuel Cell Engineer",
+        "SOFC Engineer"
+      ],
+      "reasoning": "Fuel cell engineers often design and integrate control, monitoring, and embedded systems for fuel cell stacks and balance-of-plant, which aligns with system-level hardware–software integration. Among existing categories, computer systems engineer is the closest broader parent covering systems engineering, controls, and computational modeling aspects involved in fuel cell systems.",
+      "confidence": 0.58,
+      "old_role_id": 47,
+      "old_role_name": "fuel cell engineer",
+      "old_role_key": "fuel cell engineers",
+      "new_sub_role_name": "fuel cell engineers"
+    },
+    {
+      "parent_role_id": 19,
+      "parent_role_name": "computer systems analyst",
+      "nameknown": "GIS Technologist",
+      "synonyms": [
+        "Geographic Information Systems Technologist",
+        "GIS Technician",
+        "Geospatial Technologist",
+        "GIS Tech",
+        "Geospatial Technician"
+      ],
+      "reasoning": "GIS technologists analyze organizational needs and implement, maintain, and optimize GIS information systems, data workflows, and tools. This aligns with the broader function of computer systems analysts who evaluate requirements, integrate technologies, and improve IT system efficiency, rather than focusing primarily on software development or database architecture.",
+      "confidence": 0.82,
+      "old_role_id": 3,
+      "old_role_name": "gis technologist",
+      "old_role_key": "geographic information systems technologists and technicians",
+      "new_sub_role_name": "geographic information systems technologists and technicians"
+    },
+    {
+      "parent_role_id": 19,
+      "parent_role_name": "computer systems analyst",
+      "nameknown": "Health Informatics Specialist",
+      "synonyms": [
+        "Clinical Informatics Specialist",
+        "Health Informatics Analyst",
+        "Healthcare Informatics Specialist",
+        "Electronic Health Record (EHR) Analyst",
+        "Health Informatics Specialists"
+      ],
+      "reasoning": "Health informatics specialists analyze, implement, and optimize healthcare information systems such as EHRs, aligning clinical workflows with technology solutions. This aligns with the broader duties of computer systems analysts who evaluate organizational needs and improve IT systems. The role is not primarily managerial or software-development focused, making computer systems analyst the best existing parent category.",
+      "confidence": 0.9,
+      "old_role_id": 18,
+      "old_role_name": "health informatics specialist",
+      "old_role_key": "health informatics specialists",
+      "new_sub_role_name": "health informatics specialists"
+    },
+    {
+      "parent_role_id": 9,
+      "parent_role_name": "computer and information systems manager",
+      "nameknown": "Information Technology Project Manager",
+      "synonyms": [
+        "Information Technology Project Manager",
+        "Information Technology Project Managers",
+        "IT Project Manager",
+        "IT Project Managers",
+        "IT PM",
+        "Technical Project Manager",
+        "Technology Project Manager",
+        "ICT Project Manager"
+      ],
+      "reasoning": "IT Project Managers primarily plan, coordinate, and oversee computer-related projects and teams, which fits squarely within the broader managerial domain of Computer and Information Systems Managers. Other available categories are individual contributor or specialist roles (e.g., developer, analyst, administrator), not responsible for end-to-end project leadership and IT governance.",
+      "confidence": 1.0,
+      "old_role_id": 14,
+      "old_role_name": "information technology project manager",
+      "old_role_key": "information technology project managers",
+      "new_sub_role_name": "information technology project managers"
+    },
+    {
+      "parent_role_id": 15,
+      "parent_role_name": "computer systems engineer",
+      "nameknown": "Mechatronics Engineer",
+      "synonyms": [
+        "Mechatronics Engineers",
+        "Mechatronic Engineer",
+        "Mechatronics Design Engineer",
+        "Electromechanical Engineer",
+        "Mechatronics Eng."
+      ],
+      "reasoning": "Mechatronics engineers design and integrate mechanical and electrical components with embedded computing and control systems. This aligns most closely with computer systems engineering, which covers the architecture and integration of hardware-software systems, embedded/real-time controls, and automation. Among the available parents, it is the broadest existing category capturing the systems integration focus of mechatronics.",
+      "confidence": 0.82,
+      "old_role_id": 25,
+      "old_role_name": "mechatronics engineer",
+      "old_role_key": "mechatronics engineers",
+      "new_sub_role_name": "mechatronics engineers"
+    },
+    {
+      "parent_role_id": 15,
+      "parent_role_name": "computer systems engineer",
+      "nameknown": "Microsystems Engineer",
+      "synonyms": [
+        "Micro Systems Engineer",
+        "Microsystems Engineers",
+        "MEMS Engineer",
+        "Microsoft Systems Engineer",
+        "MCSE"
+      ],
+      "reasoning": "Among the available categories, Computer Systems Engineer is the broad, existing parent that covers systems-level engineering and integration of computing technologies. A Microsystems Engineer often works on specialized or micro-scale systems within the broader discipline of computer/system engineering, or on platform-focused (e.g., Microsoft) systems engineering, both of which align with systems engineering of computer systems.",
+      "confidence": 0.78,
+      "old_role_id": 48,
+      "old_role_name": "microsystems engineer",
+      "old_role_key": "microsystems engineers",
+      "new_sub_role_name": "microsystems engineers"
+    },
+    {
+      "parent_role_id": 44,
+      "parent_role_name": "software developer",
+      "nameknown": "Model",
+      "synonyms": [
+        "Modeler",
+        "Modeller",
+        "Model Developer",
+        "Model Engineer",
+        "ML Modeler"
+      ],
+      "reasoning": "In technology contexts, the role 'model' most often refers to professionals who build and implement computational or machine learning models as part of software systems. Software Developer is the broader, established category encompassing designing, coding, and integrating such models into applications and services.",
+      "confidence": 0.68,
+      "old_role_id": 51,
+      "old_role_name": "model",
+      "old_role_key": "models",
+      "new_sub_role_name": "models"
+    },
+    {
+      "parent_role_id": 23,
+      "parent_role_name": "computer and information research scientist",
+      "nameknown": "Nanosystems Engineer",
+      "synonyms": [
+        "Nanosystems Engineers",
+        "Nanotechnology Engineer",
+        "Nano Engineer",
+        "Nano Systems Engineer",
+        "Nanotech Engineer"
+      ],
+      "reasoning": "Nanosystems engineering often relies on advanced computational modeling, simulations, and algorithm development to design and analyze nanoscale materials and devices. Among the available options, the research-oriented and computation-heavy scope of Computer and Information Research Scientist is the closest broader category, whereas the other choices are primarily IT operations or software development roles.",
+      "confidence": 0.62,
+      "old_role_id": 17,
+      "old_role_name": "nanosystems engineer",
+      "old_role_key": "nanosystems engineers",
+      "new_sub_role_name": "nanosystems engineers"
+    },
+    {
+      "parent_role_id": 23,
+      "parent_role_name": "computer and information research scientist",
+      "nameknown": "Operations Research Analyst",
+      "synonyms": [
+        "Operations Research Analysts",
+        "OR Analyst",
+        "O.R. Analyst",
+        "Operational Research Analyst",
+        "Operations Researcher"
+      ],
+      "reasoning": "Operations research analysts apply mathematical modeling, optimization, and simulation—often leveraging advanced algorithms and computational methods—to improve decision-making and complex systems. Among the available parents, Computer and Information Research Scientist is the broadest existing category encompassing advanced algorithmic and quantitative research/analysis work rather than software delivery or IT systems administration.",
+      "confidence": 0.78,
+      "old_role_id": 12,
+      "old_role_name": "operations research analyst",
+      "old_role_key": "operations research analysts",
+      "new_sub_role_name": "operations research analysts"
+    },
+    {
+      "parent_role_id": 36,
+      "parent_role_name": "information security analyst",
+      "nameknown": "Penetration Tester",
+      "synonyms": [
+        "Pen Tester",
+        "Pentester",
+        "Ethical Hacker",
+        "Red Team Specialist",
+        "Penetration Testers"
+      ],
+      "reasoning": "Penetration testers assess and analyze an organization’s security by simulating attacks to identify vulnerabilities, aligning with the evaluative and investigative scope of Information Security Analyst. Their work focuses on analyzing security posture and reporting risk rather than primarily engineering or building security systems, making this the appropriate broader parent category.",
+      "confidence": 0.98,
+      "old_role_id": 8,
+      "old_role_name": "penetration tester",
+      "old_role_key": "penetration testers",
+      "new_sub_role_name": "penetration testers"
+    },
+    {
+      "parent_role_id": 23,
+      "parent_role_name": "computer and information research scientist",
+      "nameknown": "Photonics Engineer",
+      "synonyms": [
+        "Optical Engineer",
+        "Optical Systems Engineer",
+        "Laser Engineer",
+        "Integrated Photonics Engineer",
+        "Photonics Engineers"
+      ],
+      "reasoning": "Photonics engineers work on research and development of optical and photonic technologies used in information transmission, processing, and sensing, which overlaps with advanced computing and communications research. Among the available categories, Computer and Information Research Scientist is the closest broader role encompassing novel computing paradigms (e.g., photonic/optical computing) and high-speed optical communication systems. While not a perfect match, it best captures the research-intensive, IT-adjacent nature of the role.",
+      "confidence": 0.5,
+      "old_role_id": 16,
+      "old_role_name": "photonics engineer",
+      "old_role_key": "photonics engineers",
+      "new_sub_role_name": "photonics engineers"
+    },
+    {
+      "parent_role_id": 20,
+      "parent_role_name": "quality control systems manager",
+      "nameknown": "Quality Control Analyst",
+      "synonyms": [
+        "QC Analyst",
+        "Quality Control Specialist",
+        "Quality Analyst",
+        "Quality Control Officer",
+        "Quality Control Analysts"
+      ],
+      "reasoning": "Quality control analysts perform testing, inspection, and documentation to ensure products and processes meet quality standards, typically within manufacturing, pharmaceuticals, or laboratories. The broader existing category that governs and oversees such quality programs is Quality Control Systems Manager, making it an appropriate parent. This is more suitable than the software-focused Software Quality Assurance Analyst and Tester category, as the title does not specify software.",
+      "confidence": 0.88,
+      "old_role_id": 33,
+      "old_role_name": "quality control analyst",
+      "old_role_key": "quality control analysts",
+      "new_sub_role_name": "quality control analysts"
+    },
+    {
+      "parent_role_id": 15,
+      "parent_role_name": "computer systems engineer",
+      "nameknown": "RFID Specialist",
+      "synonyms": [
+        "RFID Engineer",
+        "RFID Systems Specialist",
+        "RFID Integration Engineer",
+        "Radio-Frequency Identification Specialist",
+        "RFID Technician"
+      ],
+      "reasoning": "RFID specialists typically design, integrate, and deploy RFID readers, antennas, middleware, and related software within enterprise environments. This work centers on cross-domain systems integration and configuration across hardware, networks, and applications, which aligns best with the broader Computer Systems Engineer category rather than pure software development or network administration alone.",
+      "confidence": 0.88,
+      "old_role_id": 2,
+      "old_role_name": "rfid specialist",
+      "old_role_key": "radio frequency identification device specialists",
+      "new_sub_role_name": "radio frequency identification device specialists"
+    },
+    {
+      "parent_role_id": 23,
+      "parent_role_name": "computer and information research scientist",
+      "nameknown": "Remote Sensing Scientist",
+      "synonyms": [
+        "Remote Sensing Research Scientist",
+        "Earth Observation Scientist",
+        "Geospatial Scientist",
+        "Remote Sensing Specialist",
+        "Remote Sensing Scientists"
+      ],
+      "reasoning": "Remote sensing scientists design algorithms and computational methods to process and analyze satellite, aerial, and other sensor data—work that aligns with advanced research in computing, machine learning, and computer vision. Among the available categories, this is best grouped under Computer and Information Research Scientist as a broader, established research-focused computing role rather than software development or systems roles.",
+      "confidence": 0.86,
+      "old_role_id": 4,
+      "old_role_name": "remote sensing scientist",
+      "old_role_key": "remote sensing scientists and technologists",
+      "new_sub_role_name": "remote sensing scientists and technologists"
+    },
+    {
+      "parent_role_id": 15,
+      "parent_role_name": "computer systems engineer",
+      "nameknown": "Robotics Engineer",
+      "synonyms": [
+        "Robotics Engineers",
+        "Roboticist",
+        "Robotics Software Engineer",
+        "ROS Engineer",
+        "Mechatronics Engineer"
+      ],
+      "reasoning": "Robotics engineers design, build, and integrate computer-controlled systems that blend hardware, sensors, and embedded software. This aligns with the broader Computer Systems Engineer category, which covers engineering of complex computing systems and their integration with physical components. It is a better fit than software-only or research roles.",
+      "confidence": 0.88,
+      "old_role_id": 5,
+      "old_role_name": "robotics engineers",
+      "old_role_key": "robotics engineers",
+      "new_sub_role_name": "robotics engineers"
+    },
+    {
+      "parent_role_id": 15,
+      "parent_role_name": "computer systems engineer",
+      "nameknown": "Robotics Technician",
+      "synonyms": [
+        "Robotics Tech",
+        "Robotics Engineering Technician",
+        "Robot Technician",
+        "Robotic Systems Technician",
+        "Robotics Technicians"
+      ],
+      "reasoning": "Robotics technicians install, program, and maintain computer-controlled robotic systems, integrating hardware, controllers, and software on the shop floor. This aligns best with the broader domain of computer systems engineering, which covers design and integration of computing and embedded systems with hardware. Other available categories (e.g., security, programming-only, or managerial roles) are less applicable.",
+      "confidence": 0.82,
+      "old_role_id": 45,
+      "old_role_name": "robotics technician",
+      "old_role_key": "robotics technicians",
+      "new_sub_role_name": "robotics technicians"
+    },
+    {
+      "parent_role_id": 21,
+      "parent_role_name": "security manager",
+      "nameknown": "Security Management Specialist",
+      "synonyms": [
+        "Security Management Specialists",
+        "Security Program Specialist",
+        "Corporate Security Specialist",
+        "Physical Security Specialist",
+        "Security Mgmt Specialist"
+      ],
+      "reasoning": "This role focuses on planning and supporting organizational security programs, policies, and operations, which aligns with the broader Security Manager category. The title does not specify cyber/IT, so it most likely pertains to corporate/physical security management rather than information security, making Security Manager the appropriate existing parent.",
+      "confidence": 0.88,
+      "old_role_id": 26,
+      "old_role_name": "security management specialist",
+      "old_role_key": "security management specialists",
+      "new_sub_role_name": "security management specialists"
+    },
+    {
+      "parent_role_id": 39,
+      "parent_role_name": "computer programmer",
+      "nameknown": "Statistical Assistant",
+      "synonyms": [
+        "Statistical Assistant",
+        "Statistical Aide",
+        "Statistical Technician",
+        "Statistics Assistant",
+        "Stats Assistant"
+      ],
+      "reasoning": "Statistical assistants frequently write and run code in tools like R, SAS, SPSS, or Python to clean data, automate analyses, and generate reports, which aligns with programming-focused work. Among the available categories, computer programmer is the closest broader role encompassing scripting and development tasks used to execute statistical workflows.",
+      "confidence": 0.78,
+      "old_role_id": 29,
+      "old_role_name": "statistical assistant",
+      "old_role_key": "statistical assistants",
+      "new_sub_role_name": "statistical assistants"
+    },
+    {
+      "parent_role_id": 23,
+      "parent_role_name": "computer and information research scientist",
+      "nameknown": "Statistician",
+      "synonyms": [
+        "Statistical Analyst",
+        "Statisticians",
+        "Biostatistician",
+        "Mathematical Statistician",
+        "Quantitative Analyst (Quant)"
+      ],
+      "reasoning": "Among the available categories, computer and information research scientist is the closest broader role encompassing advanced quantitative research and development of algorithms and methods for data analysis. Statisticians in tech often contribute to computational methods, modeling, and data-driven research that aligns with information research science. While not a perfect fit, it is the most appropriate existing parent in this taxonomy.",
+      "confidence": 0.82,
+      "old_role_id": 30,
+      "old_role_name": "statistician",
+      "old_role_key": "statisticians",
+      "new_sub_role_name": "statisticians"
+    },
+    {
+      "parent_role_id": 13,
+      "parent_role_name": "computer network architect",
+      "nameknown": "Telecommunications Engineering Specialist",
+      "synonyms": [
+        "Telecommunications Engineer",
+        "Telecom Engineer",
+        "Telecoms Engineer",
+        "Telecommunications Network Engineer",
+        "Telecommunications Engineering Specialists"
+      ],
+      "reasoning": "This role focuses on designing, implementing, and optimizing telecommunications networks and infrastructure (e.g., voice, data, VoIP, fiber, wireless), which aligns most closely with the broader function of designing and planning data-communication networks. Compared to system administration, the title suggests an engineering and architecture emphasis, making Computer Network Architect the best existing parent category.",
+      "confidence": 0.86,
+      "old_role_id": 27,
+      "old_role_name": "telecommunications engineering specialist",
+      "old_role_key": "telecommunications engineering specialists",
+      "new_sub_role_name": "telecommunications engineering specialists"
+    },
+    {
+      "parent_role_id": 31,
+      "parent_role_name": "software quality assurance analyst and tester",
+      "nameknown": "Validation Engineer",
+      "synonyms": [
+        "Verification and Validation Engineer",
+        "V&V Engineer",
+        "Software Validation Engineer",
+        "Validation Test Engineer",
+        "Validation Engineers"
+      ],
+      "reasoning": "Validation engineers focus on verifying and validating software or systems to ensure they meet requirements and function as intended. This aligns most directly with the broader existing category of software quality assurance analysts and testers, who design and execute tests and validation procedures. While some validation roles can be hardware-focused, within the available IT-focused parents this is the best hierarchical fit.",
+      "confidence": 0.83,
+      "old_role_id": 41,
+      "old_role_name": "validation engineer",
+      "old_role_key": "validation engineers",
+      "new_sub_role_name": "validation engineers"
+    },
+    {
+      "parent_role_id": 40,
+      "parent_role_name": "web and digital interface designer",
+      "nameknown": "Video Game Designer",
+      "synonyms": [
+        "Game Designer",
+        "Video Game Designers",
+        "Video Games Designer",
+        "Gameplay Designer",
+        "Level Designer"
+      ],
+      "reasoning": "This role focuses on designing interactive digital experiences, including game mechanics, levels, and user experience. Among existing categories, Web and Digital Interface Designer is the broad design-oriented parent that covers designers of digital products and interfaces, making it a closer fit than programming-focused categories like Software Developer.",
+      "confidence": 0.8,
+      "old_role_id": 50,
+      "old_role_name": "video game designer",
+      "old_role_key": "video game designers",
+      "new_sub_role_name": "video game designers"
+    },
+    {
+      "parent_role_id": 1,
+      "parent_role_name": "network and computer systems administrator",
+      "nameknown": "Web Administrator",
+      "synonyms": [
+        "Webmaster",
+        "Web Admin",
+        "Website Administrator",
+        "Web Systems Administrator",
+        "Web Administrators"
+      ],
+      "reasoning": "A Web Administrator primarily manages and maintains web servers, hosting environments, domains, and related infrastructure—functions that align with system administration responsibilities. This role is a specialization within the broader Network and Computer Systems Administrator category, distinct from web design or software development.",
+      "confidence": 0.92,
+      "old_role_id": 43,
+      "old_role_name": "web administrator",
+      "old_role_key": "web administrators",
+      "new_sub_role_name": "web administrators"
+    },
+    {
+      "parent_role_id": 44,
+      "parent_role_name": "software developer",
+      "nameknown": "Web Developer",
+      "synonyms": [
+        "Web Developers",
+        "Web Engineer",
+        "Web Application Developer",
+        "Front-End Web Developer",
+        "Web Dev"
+      ],
+      "reasoning": "Web developers design, build, and maintain websites and web applications, which is a domain of software engineering. The broader, established category that encompasses this coding and application-building work is Software Developer, while Web and Digital Interface Designer is more focused on UI/UX and visual design rather than development.",
+      "confidence": 0.98,
+      "old_role_id": 32,
+      "old_role_name": "web developer",
+      "old_role_key": "web developers",
+      "new_sub_role_name": "web developers"
+    }
+  ],
+  "summary": {
+    "successfully_mapped": 36,
+    "failed_mappings": 0,
+    "avg_confidence": 0.8369444444444444
+  }
+}

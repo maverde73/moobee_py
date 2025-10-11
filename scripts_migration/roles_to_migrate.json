@@ -1,0 +1,11 @@
+{
+  "roles_to_migrate": [
+    1, 2, 3, 4, 5, 30, 32, 33, 44, 45, 46, 51, 52, 53, 54, 58,
+    59, 60, 61, 62, 66, 67, 68, 69, 71, 72, 73, 74, 75, 96,
+    97, 98, 99, 100, 101, 104
+  ],
+  "description": "Roles that should be migrated to sub_roles table",
+  "source": "Manual analysis - these are specializations not general categories",
+  "date_created": "2025-10-02",
+  "total_count": 35
+}

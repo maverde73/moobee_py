@@ -1,0 +1,225 @@
+{
+  "skills": {
+    "extracted_skills": [
+      {
+        "skill_name": "Java",
+        "matched_skill": "sun microsystems java",
+        "id": 1568,
+        "skill_type": "Technical Tools and Technologies"
+      },
+      {
+        "skill_name": "Spring",
+        "matched_skill": "spring framework",
+        "id": 1537,
+        "skill_type": "Technical Tools and Technologies"
+      },
+      {
+        "skill_name": "Spring Boot",
+        "matched_skill": "spring boot",
+        "id": 1536,
+        "skill_type": "Technical Tools and Technologies"
+      },
+      {
+        "skill_name": "JPA",
+        "matched_skill": "sun microsystems java persistence api",
+        "id": 1569,
+        "skill_type": "Technical Tools and Technologies"
+      },
+      {
+        "skill_name": "Apache Tomcat",
+        "matched_skill": "apache tomcat",
+        "id": 124,
+        "skill_type": "Technical Tools and Technologies"
+      },
+      {
+        "skill_name": "Maven",
+        "matched_skill": "apache maven",
+        "id": 115,
+        "skill_type": "Technical Tools and Technologies"
+      },
+      {
+        "skill_name": "MySQL",
+        "matched_skill": "mysql",
+        "id": 1084,
+        "skill_type": "Technical Tools and Technologies"
+      },
+      {
+        "skill_name": "Angular",
+        "matched_skill": "google angular",
+        "id": 628,
+        "skill_type": "Technical Tools and Technologies"
+      },
+      {
+        "skill_name": "TypeScript",
+        "matched_skill": "typescript",
+        "id": 1682,
+        "skill_type": "Technical Tools and Technologies"
+      },
+      {
+        "skill_name": "CSS",
+        "matched_skill": "cascading style sheets css",
+        "id": 277,
+        "skill_type": "Technical Tools and Technologies"
+      },
+      {
+        "skill_name": "HTML",
+        "matched_skill": "hypertext markup language html",
+        "id": 693,
+        "skill_type": "Technical Tools and Technologies"
+      },
+      {
+        "skill_name": "Eclipse",
+        "matched_skill": "prisma",
+        "id": 1811,
+        "skill_type": "Technical Tools and Technologies"
+      },
+      {
+        "skill_name": "IntelliJ IDEA",
+        "matched_skill": "jetbrains intellij idea",
+        "id": 826,
+        "skill_type": "Technical Tools and Technologies"
+      },
+      {
+        "skill_name": "NetBeans",
+        "matched_skill": "prisma",
+        "id": 1811,
+        "skill_type": "Technical Tools and Technologies"
+      },
+      {
+        "skill_name": "Software",
+        "matched_skill": "prisma",
+        "id": 1811,
+        "skill_type": "Conceptual Technical Skill"
+      }
+    ],
+    "other": [
+      {
+        "skill_name": "Problem Solving",
+        "skill_type": "Soft Skill",
+        "skill_synonyms": [
+          "Troubleshooting",
+          "Analytical Thinking"
+        ]
+      },
+      {
+        "skill_name": "Stress Management",
+        "skill_type": "Soft Skill",
+        "skill_synonyms": [
+          "Handling Stress",
+          "Stress Handling"
+        ]
+      },
+      {
+        "skill_name": "Communication Skills",
+        "skill_type": "Soft Skill",
+        "skill_synonyms": [
+          "Interpersonal Skills",
+          "Communicative Abilities"
+        ]
+      },
+      {
+        "skill_name": "Teamwork",
+        "skill_type": "Soft Skill",
+        "skill_synonyms": [
+          "Collaboration",
+          "Team Collaboration",
+          "Team Play",
+          "Collaborative Gaming"
+        ]
+      },
+      {
+        "skill_name": "Italian",
+        "skill_type": "Language",
+        "skill_synonyms": [
+          "Italiano"
+        ]
+      }
+    ],
+    "not_found": [
+      {
+        "skill_name": "Spring Security",
+        "skill_type": "Technical Tools and Technologies",
+        "matched_skill": null,
+        "id": null
+      },
+      {
+        "skill_name": "MVC pattern",
+        "skill_type": "Conceptual Technical Skill",
+        "matched_skill": null,
+        "id": null
+      },
+      {
+        "skill_name": "Angular Material",
+        "skill_type": "Technical Tools and Technologies",
+        "matched_skill": null,
+        "id": null
+      },
+      {
+        "skill_name": "JSF",
+        "skill_type": "Technical Tools and Technologies",
+        "matched_skill": null,
+        "id": null
+      },
+      {
+        "skill_name": "PrimeFaces",
+        "skill_type": "Technical Tools and Technologies",
+        "matched_skill": null,
+        "id": null
+      },
+      {
+        "skill_name": "Hardware Maintenance",
+        "skill_type": "Conceptual Technical Skill",
+        "matched_skill": null,
+        "id": null
+      }
+    ],
+    "enriched": [
+      {
+        "skill_name": "Spring Security",
+        "matched_skill": null,
+        "id": null,
+        "skill_type": "Technical Tools and Technologies"
+      },
+      {
+        "skill_name": "MVC pattern",
+        "matched_skill": null,
+        "id": null,
+        "skill_type": "Conceptual Technical Skill"
+      },
+      {
+        "skill_name": "Angular Material",
+        "matched_skill": null,
+        "id": null,
+        "skill_type": "Technical Tools and Technologies"
+      },
+      {
+        "skill_name": "JSF",
+        "matched_skill": null,
+        "id": null,
+        "skill_type": "Technical Tools and Technologies"
+      },
+      {
+        "skill_name": "PrimeFaces",
+        "matched_skill": null,
+        "id": null,
+        "skill_type": "Technical Tools and Technologies"
+      },
+      {
+        "skill_name": "Hardware Maintenance",
+        "matched_skill": null,
+        "id": null,
+        "skill_type": "Conceptual Technical Skill"
+      }
+    ]
+  },
+  "role": {
+    "role": "Software Developer full stack",
+    "id_role": null,
+    "id_sub_role": null,
+    "matched_role": null,
+    "matched_sub_role": null,
+    "free_role": "Software Developer full stack",
+    "seniority": "Junior",
+    "grade": "J2"
+  }
+}
