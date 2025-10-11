@@ -13,7 +13,7 @@ python-dotenv==1.0.0
 openai==1.10.0  # Updated from 1.6.0 for langchain-openai compatibility
 anthropic==0.18.0
 langchain==0.1.0
-langchain-core>=0.1.20  # Explicit version for PydanticOutputParser compatibility
+langchain-core==0.1.20  # Fixed version for compatibility with langchain 0.1.0
 langchain-community==0.0.10
 langchain-openai==0.0.5
 langchain-qdrant==0.1.0
