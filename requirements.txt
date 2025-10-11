@@ -39,7 +39,7 @@ tqdm==4.66.1
 # Vector database
 chromadb==0.4.22
 hnswlib==0.8.0
-qdrant-client==1.7.0
+qdrant-client==1.9.0
 
 # Document processing
 PyPDF2==3.0.1
