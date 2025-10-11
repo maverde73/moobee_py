@@ -13,10 +13,11 @@ python-dotenv==1.0.0
 openai==1.10.0  # Updated from 1.6.0 for langchain-openai compatibility
 anthropic==0.18.0
 langchain==0.1.0
-langchain-core==0.1.20  # Fixed version for compatibility with langchain 0.1.0
+langchain-core==0.1.52  # Compatible with langchain-qdrant 0.1.0 (requires >=0.1.52)
 langchain-community==0.0.10
 langchain-openai==0.0.5
 langchain-qdrant==0.1.0
+langsmith==0.0.92  # Explicit version to satisfy langchain 0.1.0 (<0.1.0)
 tiktoken==0.5.2
 llama-index==0.9.45
 
