@@ -12,7 +12,7 @@ import asyncio
 from typing import Any, Dict, List, Optional
 from datetime import datetime
 
-from langchain_core.output_parsers import PydanticOutputParser
+from langchain.output_parsers import PydanticOutputParser
 from langchain.prompts import PromptTemplate
 
 # Import existing pipelines

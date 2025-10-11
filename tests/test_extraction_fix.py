@@ -12,7 +12,7 @@ from dotenv import load_dotenv
 load_dotenv()
 
 from langchain_openai import ChatOpenAI
-from langchain_core.output_parsers import PydanticOutputParser
+from langchain.output_parsers import PydanticOutputParser
 from AI.cv_skills_extractor.pydantic_models import ExtractionData
 from AI.cv_skills_extractor.prompts import prompt_template_general_english
 from AI.core.AI_core_chat import AsyncSimpleChain

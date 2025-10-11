@@ -12,6 +12,7 @@ python-dotenv==1.0.0
 # AI/ML dependencies
 openai==1.10.0  # Updated from 1.6.0 for langchain-openai compatibility
 langchain==0.1.0
+langchain-core>=0.1.20  # Explicit version for PydanticOutputParser compatibility
 langchain-community==0.0.10
 langchain-openai==0.0.5
 tiktoken==0.5.2

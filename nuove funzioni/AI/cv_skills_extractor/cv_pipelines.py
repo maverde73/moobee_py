@@ -3,7 +3,7 @@ from __future__ import annotations
 import asyncio
 
 
-from langchain_core.output_parsers import PydanticOutputParser
+from langchain.output_parsers import PydanticOutputParser
 from pydantic import BaseModel
 from typing import Any, Dict, List, Optional, Tuple, Iterable, Literal
 from dataclasses import dataclass

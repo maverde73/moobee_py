@@ -1,7 +1,7 @@
 import asyncio
 import json
 from typing import Tuple, Union, List, Dict, Any, Optional
-from langchain_core.output_parsers import PydanticOutputParser
+from langchain.output_parsers import PydanticOutputParser
 from pydantic import BaseModel
 
 from AI.core.AI_core_chat import AsyncSimpleChain
