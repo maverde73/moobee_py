@@ -675,6 +675,7 @@ class ExtractRoleSeniority:
     ):
         vqc = VectorQueryChain(
             llm=self.llm_vector,
+            prompt_hyde=None,  # Required parameter when flag_hyde=False
             prompt_extract=self.prompt_extract,  # deve produrre ExtractResultRag
             collection_name=self.collection_name,
             id_key=self.id_key,
@@ -745,14 +746,14 @@ class ExtractRoleSeniority:
                 "matched_sub_role": match_s["matched_role"]}
         
     async def _run_match(self,role_seniority_dict) :
-        
-        if not role_seniority_dict["subtrack"]:
+
+        if not role_seniority_dict.get("subtrack"):
             flag=False
             match=self._match(role_seniority_dict["role"])
 
         else:
             flag=True
-            match=self._match(role_seniority_dict["subtrack"])
+            match=self._match(role_seniority_dict.get("subtrack"))
         if match:
             match["track"]=role_seniority_dict["track"]
         
@@ -761,7 +762,7 @@ class ExtractRoleSeniority:
         else:
             if flag:
                 aux_dict = {
-                    "role": role_seniority_dict["subtrack"]
+                    "role": role_seniority_dict.get("subtrack")
                 }
             else:
                  aux_dict = {
@@ -1082,6 +1083,7 @@ class CVSkillsPipeline:
         
         vqc = VectorQueryChain(
             llm=self.llm_vector,
+            prompt_hyde=None,  # Required parameter when flag_hyde=False
             prompt_extract=self.prompt_extract,  # deve produrre ExtractResultRag
             collection_name=self.collection_name,
             id_key=self.id_key,
