@@ -28,7 +28,7 @@ from AI.cv_skills_extractor.cv_extractors_mvp import (
     extract_certifications_simple,
     extract_domain_knowledge
 )
-from chains.config_chain import embeddings, llm_class, llm_desc, llm_vector
+from chains.config_chain import llm_class, llm_desc, llm_vector
 from pydantic import BaseModel
 from langchain_openai import ChatOpenAI
 
@@ -104,7 +104,6 @@ def get_analysis_instance():
             llm_extract=llm_class,
             llm_desc=llm_desc,
             llm_vector=llm_vector,
-            embeddings=embeddings,  # CRITICAL: Pass embeddings for Qdrant vector search
             vs_endpoint_name=qdrant_url,
             vs_index_fullname="extended_descriptions_skills"
         )
