@@ -28,7 +28,7 @@ from AI.cv_skills_extractor.cv_extractors_mvp import (
     extract_certifications_simple,
     extract_domain_knowledge
 )
-from AI.config.config_chain import embeddings, llm_class, llm_desc, llm_vector
+from chains.config_chain import embeddings, llm_class, llm_desc, llm_vector
 from pydantic import BaseModel
 from langchain_openai import ChatOpenAI
 
