@@ -1,7 +1,6 @@
 
 from __future__ import annotations
 import asyncio
-from datetime import datetime
 
 
 from langchain.output_parsers import PydanticOutputParser
@@ -37,229 +36,7 @@ from AI.cv_skills_extractor.prompts import (
 # Import database utilities
 from db.skills_roles.matching import match_skills_id, match_role
 from db.skills_roles.reader import get_role_by_subrole_id
- # -> (present, missing, matches_df)
-# class CVSkillsPipeline:
-#     """
-#     Orchestratore end-to-end:
-#       1) Estrae skill dal CV con pydantic model ExtractionData.
-#       2) Deduplica per skill_name.
-#       3) Matcha le skill contro la master table (skills_utils.match_skills).
-#       4) Enrich delle skill mancanti con Extended_Description (BatchTaskLocal).
-#       5) VectorQueryChain.extract sulle descrizioni per suggerire skill simili.
-
-#     Parametri LLM/Prompt sono iniettati per restare flessibili.
-#     """
-
-#     def __init__(
-#         self,
-#         *,
-#         # LLM per estrazione, descrizioni, vector query (possono coincidere)
-#         llm_extract: Any,
-#         llm_desc: Any,
-#         llm_vector: Any,
-#         # Vector Search wiring
-#         vs_endpoint_name: str,
-#         vs_index_fullname: str,
-#         # Prompt (default ai tuoi)
-#         prompt_skills: str = prompt_template_general_english,
-#         prompt_desc: str = prompt_extended_description,
-#         # prompt per VectorQueryChain (HYDE e EXTRACT)
-#         prompt_hyde: str = "Write an hypothetical technical paragraph about:\n{query}",
-#         prompt_extract: Optional[str] = "Given the user query and a JSON array of candidate identifiers in {context}, extract the top-5 canonical skills that best match the query.",
-#         # Opzioni
-#         lang_hint: str = "it",
-#         extractor_concurrency: int = 6,
-#         desc_batch_size: int = 150,
-#         vector_k: int = 5,
-#         # Parser Pydantic opzionale per l'estrazione da VectorQueryChain (se vuoi output strutturato)
-#         vector_parser: Optional[PydanticOutputParser] = None,
-#         vector_pydantic_class: Optional[type] = None,
-#     ) -> None:
-#         self.llm_extract = llm_extract
-#         self.llm_desc = llm_desc
-#         self.llm_vector = llm_vector
-
-#         self.vs_endpoint_name = vs_endpoint_name
-#         self.vs_index_fullname = vs_index_fullname
-
-#         self.prompt_skills = prompt_skills
-#         self.prompt_desc = prompt_desc
-#         self.prompt_hyde = prompt_hyde
-#         self.prompt_extract = prompt_extract
-
-#         self.lang_hint = lang_hint
-#         self.extractor_concurrency = extractor_concurrency
-#         self.desc_batch_size = desc_batch_size
-#         self.vector_k = vector_k
-
-#         self.vector_parser = vector_parser
-#         self.vector_pydantic_class = vector_pydantic_class
-
-#     # ----------------------------- PUBLIC API ----------------------------- #
-
-#     async def run(self, cv_text: str) -> Dict[str, Any]:
-#         """
-#         Ritorna:
-#         {
-#           "extracted_skills": [ {skill_name, skill_type, skill_synonyms}, ... ]  # deduplicati
-#           "match": {"present": [...], "missing": [...], "matches_df": <Spark DF o None> }
-#           "enrichment": [ {skill_name, Extended_Description}, ... ]
-#           "vector_suggestions": [ {skill_name, suggestions: <dict|pydantic>}, ... ]
-#         }
-#         """
-#         # 1) Estrazione skill strutturata (pydantic ExtractionData)
-#         extracted = await self._extract_and_dedup(cv_text)
-
-#         # 2) Match contro master (Spark)
-#         present, missing, matches_df = await self._match_skills(extracted)
-
-#         # 3) Enrichment delle sole missing
-#         enriched = await self._enrich_missing([m["skill_name"] for m in missing])
-
-#         # 4) Vector suggestions in PARALLELO sulle descrizioni
-#         vqs = await self._vector_suggest(enriched)
-
-#         return {
-#             "extracted_skills": extracted,
-#             "match": {
-#                 "present": present,
-#                 "missing": missing,
-#                 "matches_df": matches_df,  # può essere grande; gestiscilo a valle
-#             },
-#             "enrichment": enriched,
-#             "vector_suggestions": vqs,
-#         }
-
-#     def run_sync(self, cv_text: str) -> Dict[str, Any]:
-#         """Wrapper sync comodo per script."""
-#         return asyncio.run(self.run(cv_text))
-
-#     # ---------------------------- IMPLEMENTATION --------------------------- #
-
-#     async def _extract_and_dedup(self, cv_text: str) -> List[Dict[str, Any]]:
-#         parser = PydanticOutputParser(pydantic_object=ExtractionData)
-#         extractor = _SkillsExtractor(
-#             llm=self.llm_extract,
-#             prompt_str=self.prompt_skills,
-#             pydantic_class=ExtractionData,
-#             parser=parser,
-#             use_punctuation_model=True,
-#             concurrency=self.extractor_concurrency,
-#             # volendo: punct_model_kwargs={"model": "..."}
-#         )
-#         chunks = await extractor.process(cv_text, extra_inputs={"language": self.lang_hint})
-
-#         # Flatten + dedup per skill_name (case-insensitive) unendo i sinonimi
-#         seen = {}
-#         for ch in chunks:
-#             for s in (ch.get("skills") or []):
-#                 name = (s.get("skill_name") or "").strip()
-#                 if not name:
-#                     continue
-#                 key = name.casefold()
-#                 syns = list(dict.fromkeys((s.get("skill_synonyms") or [])))  # unique preserving order
-#                 if key not in seen:
-#                     seen[key] = {
-#                         "skill_name": name,
-#                         "skill_type": s.get("skill_type"),
-#                         "skill_synonyms": syns,
-#                     }
-#                 else:
-#                     # merge sinonimi
-#                     prev = seen[key]["skill_synonyms"] or []
-#                     seen[key]["skill_synonyms"] = list(dict.fromkeys(prev + syns))
-
-#         return list(seen.values())
-
-#     async def _match_skills(
-#         self, extracted: List[Dict[str, Any]]
-#     ) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]], Any]:
-#         skills_input = [
-#             {
-#                 "skill_name": s["skill_name"],
-#                 "skill_synonyms": s.get("skill_synonyms") or [],
-#             }
-#             for s in extracted
-#         ]
-#         present, missing, matches_df = match_skills(skills_input)  # Spark DF come terzo ritorno  :contentReference[oaicite:11]{index=11}
-#         return present, missing, matches_df
-
-#     async def _enrich_missing(self, missing_names: List[str]) -> List[Dict[str, Any]]:
-#         if not missing_names:
-#             return []
-
-#         # chain testuale per descrizioni tecniche (usa prompt_extended_description)
-#         desc_chain = AsyncSimpleChain(
-#             llm=self.llm_desc,
-#             prompt_str=self.prompt_desc,
-#             outputstructured=False,
-#         )
-
-#         # BatchTaskLocal come in cv_processor (mapping e rename identici)
-#         task = BatchTaskLocal(
-#             chain=desc_chain,
-#             input_cols=["skill_name"],
-#             mapping={"skill_name": "technology"},
-#             rename_map={"technology": "skill_name", "content": "Extended_Description"},
-#             batch_size=self.desc_batch_size,
-#             distinct=True,
-#             lower_all=False,
-#         )
-#         flat_records = [{"skill_name": n} for n in missing_names]
-#         results = await task.run(flat_records)  # -> list[{"skill_name","Extended_Description"}]  :contentReference[oaicite:12]{index=12}
-#         return results
-
-#     async def _vector_suggest(
-#         self, enriched: List[Dict[str, Any]]
-#     ) -> List[Dict[str, Any]]:
-#         if not enriched:
-#             return []
-
-#         vqc = VectorQueryChain(
-#             llm=self.llm_vector,
-#             prompt_hyde=self.prompt_hyde,
-#             prompt_extract=self.prompt_extract,  # se None, salta la fase di extract
-#             vs_endpoint_name=self.vs_endpoint_name,
-#             vs_index_fullname=self.vs_index_fullname,
-#             k=self.vector_k,
-#             parser_extraction=self.vector_parser,
-#             pydantic_class_extraction=self.vector_pydantic_class,
-#             context_key="context",  # aderente all'implementazione  :contentReference[oaicite:13]{index=13}
-#         )
-
-#         async def _one(e: Dict[str, Any]) -> Dict[str, Any]:
-#             q = e.get("Extended_Description") or e.get("content") or ""
-#             if not q:
-#                 return {"skill_name": e.get("skill_name"), "suggestions": None}
-#             out = await vqc.extract(
-#                 item_id=e.get("skill_name", ""),          # àncora canonica
-#                 query=q,                             # Extended_Description dalla enrich
-#                 use_hyde=False                       # niente HYDE qui
-#             )  # HYDE → vector → extract  :contentReference[oaicite:14]{index=14}
-#             return {"skill_name": e.get("skill_name"), "suggestions": out}
-
-#         return await asyncio.gather(*[_one(e) for e in enriched])
-
-# # wiring (esempio; riusa i tuoi client Databricks / semafori)
-# from databricks_langchain import ChatDatabricks
-
-# llm = ChatDatabricks(endpoint="my-endpoint")  # stesso per tutti, se vuoi
-# pipe = CVSkillsPipeline(
-#     llm_extract=llm,
-#     llm_desc=llm,
-#     llm_vector=llm,
-#     vs_endpoint_name="my-vs-endpoint",
-#     vs_index_fullname="cat.schema.index_name",
-#     vector_k=5,
-# )
-
-# cv_text = """Ciao sono Flavio. Lavoro con Python, Node.js e ASP.NET. Ottima conoscenza di team working e comunicazione."""
-# result = pipe.run_sync(cv_text)
-
-# # result["match"]["present"], result["match"]["missing"], result["enrichment"], result["vector_suggestions"]
-
-
-# cv_skill_pipeline.py
+ 
 from dataclasses import dataclass
 
 # opzionale: enum se preferisci
@@ -278,21 +55,17 @@ class AnalysisCV:
       - parallel: se True e which == "both" esegue in parallelo, altrimenti sequenziale
       - order: ordine per l'esecuzione sequenziale ("role","skills") o viceversa
       - timeout: timeout globale (in secondi) sull'esecuzione complessiva
-      - tenant_id: Tenant ID for LLM audit logging (optional)
-      - employee_id: Employee ID for LLM audit logging (optional)
 
     Token Tracking:
       - total_tokens: numero totale di token usati
       - total_cost: costo totale in USD
       - token_breakdown: dettaglio token per step
-
-    LLM Audit:
-      - Logs aggregated token usage per operation (skills/role) to Node.js backend
     """
     llm_role: Any
     llm_extract: Any
     llm_desc: Any
     llm_vector: Any
+    embeddings: Any  # OpenAI embeddings model for vector search
     vs_endpoint_name: str
     vs_index_fullname: str
 
@@ -307,12 +80,6 @@ class AnalysisCV:
 
     # Model pricing (per 1K tokens) - Updated October 2025
     model_pricing: Dict[str, Dict[str, float]] = None
-
-    # LLM Audit tracking (per operation)
-    _skills_tokens: int = 0
-    _skills_cost: float = 0.0
-    _role_tokens: int = 0
-    _role_cost: float = 0.0
 
     def __post_init__(self):
         """Initialize token tracking attributes"""
@@ -398,10 +165,6 @@ class AnalysisCV:
         self.total_tokens = 0
         self.total_cost = 0.0
         self.token_breakdown = {}
-        self._skills_tokens = 0
-        self._skills_cost = 0.0
-        self._role_tokens = 0
-        self._role_cost = 0.0
 
     def _ensure_pipes(self) -> None:
         if self._role_pipe is None:
@@ -409,51 +172,59 @@ class AnalysisCV:
                 llm_role=self.llm_role,
                 llm_desc=self.llm_desc,
                 llm_vector=self.llm_vector,
-                collection_name=self.vs_index_fullname,
+                embeddings=self.embeddings,
+                collection_name="role_sub_role_vs",
                 entity_key="sub_role",
                 metadata_keys=["sub_role"],
+                id_key="id_sub_role"
             )
         if self._skills_pipe is None:
             self._skills_pipe = CVSkillsPipeline(
                 llm_extract=self.llm_extract,
                 llm_desc=self.llm_desc,
                 llm_vector=self.llm_vector,
-                collection_name=self.vs_index_fullname,
+                embeddings=self.embeddings,
+                collection_name="extended_descriptions_skills",
                 entity_key="Skill",
                 metadata_keys=["Skill"],
+                id_key="id"
             )
 
     async def _run_role(self, cv_text: str) -> Dict[str, Any]:
+        import logging
+        logger = logging.getLogger(__name__)
+
+        logger.info("[ANALYSIS CV DEBUG] ========== _run_role started ==========")
         self._ensure_pipes()
         assert self._role_pipe is not None
-
-        # Track tokens before role extraction
-        tokens_before = self.total_tokens
-        cost_before = self.total_cost
-
         out = await self._role_pipe.run(cv_text)
 
-        # Calculate tokens used for role extraction
-        self._role_tokens = self.total_tokens - tokens_before
-        self._role_cost = self.total_cost - cost_before
+        logger.info(f"[ANALYSIS CV DEBUG] Role pipeline output type: {type(out)}")
+        logger.info(f"[ANALYSIS CV DEBUG] Role pipeline output keys: {out.keys() if isinstance(out, dict) else 'NOT A DICT'}")
+        logger.info(f"[ANALYSIS CV DEBUG] Role pipeline output: {out}")
 
-        return {"role": out}
+        result = {"role": out}
+        logger.info(f"[ANALYSIS CV DEBUG] ✅ _run_role returning: {result}")
+        return result
 
     async def _run_skills(self, cv_text: str) -> Dict[str, Any]:
+        import logging
+        logger = logging.getLogger(__name__)
+
+        logger.info("[ANALYSIS CV DEBUG] ========== _run_skills started ==========")
         self._ensure_pipes()
         assert self._skills_pipe is not None
-
-        # Track tokens before skills extraction
-        tokens_before = self.total_tokens
-        cost_before = self.total_cost
-
         out = await self._skills_pipe.run(cv_text)
 
-        # Calculate tokens used for skills extraction
-        self._skills_tokens = self.total_tokens - tokens_before
-        self._skills_cost = self.total_cost - cost_before
+        logger.info(f"[ANALYSIS CV DEBUG] Skills pipeline output type: {type(out)}")
+        logger.info(f"[ANALYSIS CV DEBUG] Skills pipeline output keys: {out.keys() if isinstance(out, dict) else 'NOT A DICT'}")
+        if isinstance(out, dict):
+            logger.info(f"[ANALYSIS CV DEBUG] Skills['extracted_skills'] count: {len(out.get('extracted_skills', []))}")
+            logger.info(f"[ANALYSIS CV DEBUG] Skills['not_found'] count: {len(out.get('not_found', []))}")
 
-        return {"skills": out}
+        result = {"skills": out}
+        logger.info(f"[ANALYSIS CV DEBUG] ✅ _run_skills returning with 'skills' key")
+        return result
 
     async def run(
         self,
@@ -469,25 +240,17 @@ class AnalysisCV:
         In caso di eccezioni, ritorna anche {"errors": {...}} con dettagli.
 
         Token tracking is automatically included in the response.
-
-        Args:
-            cv_text: CV text to analyze
-            which: "both" | "role" | "skills"
-            parallel: Run in parallel if True (only for "both")
-            order: Execution order for sequential mode
-            timeout: Global timeout in seconds
         """
-        # DEBUG LOG - Confirm new code is loaded
-        import logging
-        logger = logging.getLogger(__name__)
-        logger.info(f"🔧 AnalysisCV.run() called [NEW CODE LOADED - v2.2 - LLM logging handled by Node.js]")
-
         # Reset token tracking for this analysis
         self.reset_token_tracking()
 
         self._ensure_pipes()
 
         async def _run_both_parallel() -> Dict[str, Any]:
+            import logging
+            logger = logging.getLogger(__name__)
+
+            logger.info("[ANALYSIS CV DEBUG] ========== Starting parallel execution ==========")
             # creiamo task separati per poter cancellare l'altro in caso di failure
             task_role = asyncio.create_task(self._run_role(cv_text))
             task_skills = asyncio.create_task(self._run_skills(cv_text))
@@ -497,13 +260,21 @@ class AnalysisCV:
 
             try:
                 done, pending = await asyncio.wait(tasks.keys(), return_when=asyncio.ALL_COMPLETED)
+                logger.info(f"[ANALYSIS CV DEBUG] Tasks completed: {len(done)} done, {len(pending)} pending")
+
                 for t in done:
                     name = tasks[t]
+                    logger.info(f"[ANALYSIS CV DEBUG] Processing result for task: {name}")
                     try:
                         res = t.result()
+                        logger.info(f"[ANALYSIS CV DEBUG] Task '{name}' result type: {type(res)}")
+                        logger.info(f"[ANALYSIS CV DEBUG] Task '{name}' result keys: {res.keys() if isinstance(res, dict) else 'NOT A DICT'}")
                         results.update(res)
+                        logger.info(f"[ANALYSIS CV DEBUG] ✅ Task '{name}' succeeded")
                     except Exception as e:  # noqa: BLE001
+                        logger.error(f"[ANALYSIS CV DEBUG] ❌ Task '{name}' failed: {repr(e)}")
                         errors[name] = repr(e)
+
                 # se qualcosa è rimasto pending (non dovrebbe con ALL_COMPLETED), cancelliamo
                 for p in pending:
                     p.cancel()
@@ -512,6 +283,10 @@ class AnalysisCV:
                 for t in tasks:
                     if not t.done():
                         t.cancel()
+
+            logger.info(f"[ANALYSIS CV DEBUG] Parallel execution complete. Results keys: {results.keys()}")
+            logger.info(f"[ANALYSIS CV DEBUG] Errors: {errors}")
+
             if errors:
                 results["errors"] = errors
             return results
@@ -533,7 +308,10 @@ class AnalysisCV:
             return results
 
         async def _inner() -> Dict[str, Any]:
-            start_time = datetime.now()
+            import logging
+            logger = logging.getLogger(__name__)
+
+            logger.info(f"[ANALYSIS CV DEBUG] ========== Starting _inner() with which='{which}', parallel={parallel} ==========")
 
             if which == "role":
                 result = await self._run_role(cv_text)
@@ -545,21 +323,43 @@ class AnalysisCV:
                 else:
                     result = await _run_both_sequential()
 
-            # Calculate response time
-            response_time_ms = int((datetime.now() - start_time).total_seconds() * 1000)
+            logger.info(f"[ANALYSIS CV DEBUG] Before adding token tracking - result type: {type(result)}")
+            logger.info(f"[ANALYSIS CV DEBUG] Before adding token tracking - result keys: {result.keys() if isinstance(result, dict) else 'NOT A DICT'}")
+
+            # Check for 'role' and 'skills' keys
+            if isinstance(result, dict):
+                has_role = "role" in result
+                has_skills = "skills" in result
+                has_errors = "errors" in result
+                logger.info(f"[ANALYSIS CV DEBUG] Result structure check:")
+                logger.info(f"[ANALYSIS CV DEBUG]   - 'role' key present: {has_role}")
+                logger.info(f"[ANALYSIS CV DEBUG]   - 'skills' key present: {has_skills}")
+                logger.info(f"[ANALYSIS CV DEBUG]   - 'errors' key present: {has_errors}")
+
+                if has_role:
+                    logger.info(f"[ANALYSIS CV DEBUG]   - result['role'] type: {type(result['role'])}")
+                    if isinstance(result['role'], dict):
+                        logger.info(f"[ANALYSIS CV DEBUG]   - result['role'] keys: {result['role'].keys()}")
+                else:
+                    logger.error(f"[ANALYSIS CV DEBUG]   ❌ 'role' key MISSING in result!")
+
+                if has_skills:
+                    logger.info(f"[ANALYSIS CV DEBUG]   - result['skills'] type: {type(result['skills'])}")
+                    if isinstance(result['skills'], dict):
+                        logger.info(f"[ANALYSIS CV DEBUG]   - result['skills'] keys: {result['skills'].keys()}")
+                else:
+                    logger.error(f"[ANALYSIS CV DEBUG]   ❌ 'skills' key MISSING in result!")
+
+                if has_errors:
+                    logger.error(f"[ANALYSIS CV DEBUG]   - Errors present: {result['errors']}")
 
             # Add token tracking summary to result
             result["tokens_used"] = self.total_tokens
             result["extraction_cost"] = round(self.total_cost, 6)
             result["token_breakdown"] = self.token_breakdown
 
-            # Add separate token counts for skills and role (Node.js will log these)
-            result["skills_tokens"] = self._skills_tokens
-            result["role_tokens"] = self._role_tokens
-            result["response_time_ms"] = response_time_ms
-
-            # Add model information (Node.js needs this to calculate cost)
-            result["model_used"] = "gpt-4"  # Default model used by AnalysisCV
+            logger.info(f"[ANALYSIS CV DEBUG] ✅ Final result keys after token tracking: {result.keys()}")
+            logger.info(f"[ANALYSIS CV DEBUG] ✅ Returning result from _inner()")
 
             return result
 
@@ -622,6 +422,7 @@ class ExtractRoleSeniority:
         llm_role:Any,
         llm_desc: Any,
         llm_vector: Any,
+        embeddings: Any,  # CRITICAL: Embeddings for Qdrant vector search
         collection_name: str,
         id_key:str="id",
         entity_key:Optional[str],
@@ -631,10 +432,11 @@ class ExtractRoleSeniority:
         prompt_role_seniority:str = prompt_extract_seniority_and_others,
         prompt_extendend_role:str=prompt_extended_description_roles,
         prompt_extract:str=prompt_extract_rag_roles):
-        
+
         self.llm_role=llm_role
         self.llm_desc = llm_desc
         self.llm_vector = llm_vector
+        self.embeddings = embeddings  # Store embeddings for VectorQueryChain
         self.collection_name=collection_name
         self.id_key=id_key
         self.entity_key=entity_key
@@ -675,9 +477,9 @@ class ExtractRoleSeniority:
     ):
         vqc = VectorQueryChain(
             llm=self.llm_vector,
-            prompt_hyde=None,  # Required parameter when flag_hyde=False
             prompt_extract=self.prompt_extract,  # deve produrre ExtractResultRag
             collection_name=self.collection_name,
+            embeddings=self.embeddings,  # CRITICAL: Pass embeddings for vector search
             id_key=self.id_key,
             metadata_keys=self.metadata_keys,
             entity_key=self.entity_key,
@@ -746,34 +548,65 @@ class ExtractRoleSeniority:
                 "matched_sub_role": match_s["matched_role"]}
         
     async def _run_match(self,role_seniority_dict) :
+        import logging
+        logger = logging.getLogger(__name__)
 
-        if not role_seniority_dict.get("subtrack"):
-            flag=False
-            match=self._match(role_seniority_dict["role"])
+        logger.info(f"[ROLE MATCH DEBUG] ========== Starting _run_match ==========")
+        logger.info(f"[ROLE MATCH DEBUG] Input role_seniority_dict type: {type(role_seniority_dict)}")
+        logger.info(f"[ROLE MATCH DEBUG] Input role_seniority_dict keys: {role_seniority_dict.keys() if isinstance(role_seniority_dict, dict) else 'NOT A DICT'}")
+        logger.info(f"[ROLE MATCH DEBUG] role_seniority_dict content: {role_seniority_dict}")
 
+        # Check for 'subtrack' key safely
+        subtrack_value = role_seniority_dict.get("subtrack")
+        logger.info(f"[ROLE MATCH DEBUG] subtrack value: {subtrack_value} (empty: {not subtrack_value})")
+
+        if not subtrack_value:
+            flag = False
+            role_to_match = role_seniority_dict["role"]
+            logger.info(f"[ROLE MATCH DEBUG] No subtrack - using role: '{role_to_match}'")
+            match = await self._match(role_to_match)
         else:
-            flag=True
-            match=self._match(role_seniority_dict.get("subtrack"))
+            flag = True
+            role_to_match = subtrack_value
+            logger.info(f"[ROLE MATCH DEBUG] Subtrack exists - using subtrack: '{role_to_match}'")
+            match = await self._match(role_to_match)
+
+        logger.info(f"[ROLE MATCH DEBUG] Match result type: {type(match)}")
+        logger.info(f"[ROLE MATCH DEBUG] Match result: {match}")
+
         if match:
-            match["track"]=role_seniority_dict["track"]
-        
-            match["free_role"]=role_seniority_dict["role"]
+            logger.info(f"[ROLE MATCH DEBUG] ✅ Direct match found!")
+            match["track"] = role_seniority_dict["track"]
+            match["free_role"] = role_seniority_dict["role"]
+            logger.info(f"[ROLE MATCH DEBUG] Final match result: {match}")
             return match
         else:
+            logger.info(f"[ROLE MATCH DEBUG] ❌ No direct match - trying RAG/vector search...")
             if flag:
                 aux_dict = {
-                    "role": role_seniority_dict.get("subtrack")
+                    "role": role_seniority_dict["subtrack"]
                 }
+                logger.info(f"[ROLE MATCH DEBUG] Using subtrack for RAG: '{role_seniority_dict['subtrack']}'")
             else:
-                 aux_dict = {
+                aux_dict = {
                     "role": role_seniority_dict["role"]
                 }
+                logger.info(f"[ROLE MATCH DEBUG] Using role for RAG: '{role_seniority_dict['role']}'")
+
+            logger.info(f"[ROLE MATCH DEBUG] Calling _enrich_missing for role...")
             aux_dict["Extended_Description"] = await self._enrich_missing(aux_dict)
-            
+            logger.info(f"[ROLE MATCH DEBUG] Extended_Description length: {len(aux_dict.get('Extended_Description', ''))} chars")
+
+            logger.info(f"[ROLE MATCH DEBUG] Calling _vector_suggest for role...")
             rag_result = await self._vector_suggest(aux_dict)
-            rag_result["track"]=role_seniority_dict["track"]
-        
-            rag_result["free_role"]=role_seniority_dict["role"]
+            logger.info(f"[ROLE MATCH DEBUG] RAG result type: {type(rag_result)}")
+            logger.info(f"[ROLE MATCH DEBUG] RAG result keys: {rag_result.keys() if isinstance(rag_result, dict) else 'NOT A DICT'}")
+            logger.info(f"[ROLE MATCH DEBUG] RAG result: {rag_result}")
+
+            rag_result["track"] = role_seniority_dict["track"]
+            rag_result["free_role"] = role_seniority_dict["role"]
+
+            logger.info(f"[ROLE MATCH DEBUG] ✅ Final RAG result: {rag_result}")
             return rag_result
 
             
@@ -782,7 +615,7 @@ class ExtractRoleSeniority:
     
     async def run(self, cv_text):
 
-
+        
         analysis_role_seniority_chain = AsyncSimpleChain(
             llm=self.llm_role,
             prompt_str=self.prompt_role_seniority,
@@ -791,12 +624,16 @@ class ExtractRoleSeniority:
         )
         role_seniority_dict=await analysis_role_seniority_chain({"text":cv_text})
 
+        import logging
+        logger = logging.getLogger(__name__)
+        logger.info(f"🔧 DEBUG: About to call _run_match with await - cv_pipelines.py:514")
         result_matching = await self._run_match(role_seniority_dict)
-        result_matching["seniority"] = role_seniority_dict["seniority"]
-        result_matching["grade"] = role_seniority_dict["grade"]
+        logger.info(f"🔧 DEBUG: _run_match completed successfully")
+        result_matching["seniority"]=role_seniority_dict["seniority"]
+        result_matching["grade"]=role_seniority_dict["grade"]
 
         return result_matching
-    
+
 
     @staticmethod
     def _norm(s: Optional[str]) -> str:
@@ -851,6 +688,7 @@ class CVSkillsPipeline:
         llm_extract: Any,
         llm_desc: Any,
         llm_vector: Any,
+        embeddings: Any,  # CRITICAL: Embeddings for Qdrant vector search
         collection_name: str,
         id_key:str="id",
         entity_key:Optional[str],
@@ -872,6 +710,7 @@ class CVSkillsPipeline:
         self.llm_extract = llm_extract
         self.llm_desc = llm_desc
         self.llm_vector = llm_vector
+        self.embeddings = embeddings  # Store embeddings for VectorQueryChain
 
         self.collection_name= collection_name
         self.id_key=id_key
@@ -911,7 +750,9 @@ class CVSkillsPipeline:
     # ----------------------------- PUBLIC API ----------------------------- #
 
     async def run(self, cv_text: str) -> Dict[str, Any]:
-     
+        import logging
+        logger = logging.getLogger(__name__)
+
         # 1) Estrazione + dedup
         extracted = await self._extract_and_dedup(cv_text)
 
@@ -924,6 +765,7 @@ class CVSkillsPipeline:
 
         # 3) Match SOLO sulle filtered
         matching_results = await self._match_skills(filtered)
+        logger.info(f"📊 Skills matching completed: {len(matching_results)} skills processed")
 
         # 3b) Arricchisci con skill_type (dal lookup)
         matched_results_enriched_type = []
@@ -942,16 +784,27 @@ class CVSkillsPipeline:
             else:
                 missing.append(item)
 
+        logger.info(f"✅ Matched skills (from DB): {len(matched)}")
+        logger.info(f"❌ Missing skills (not in DB): {len(missing)}")
+        if matched:
+            logger.info(f"   Matched examples: {[m['skill_name'] for m in matched[:5]]}")
+        if missing:
+            logger.info(f"   Missing examples: {[m['skill_name'] for m in missing[:5]]}")
+
 
         # 4) Enrich SOLO per le missing filtered (aggiungi skill_type)
 
         missing_names = [m["skill_name"] for m in missing]
+        logger.info(f"🔧 Enriching {len(missing_names)} missing skills with Extended_Description...")
         enriched = await self._enrich_missing(missing_names)
+        logger.info(f"📝 Enrichment completed: {len(enriched)} skills enriched")
         for rec in enriched:
             rec["skill_type"] = type_by_name.get((rec["skill_name"] or "").casefold())
 
         # 5) Vector suggestions SOLO sulle missing filtered (use_hyde=False)
+        logger.info(f"🔍 Running Qdrant vector search on {len(enriched)} enriched skills...")
         vqs = await self._vector_suggest(enriched)
+        logger.info(f"🎯 Vector search completed: {len(vqs)} suggestions returned")
 
         
         missing_rag=[]
@@ -1077,15 +930,21 @@ class CVSkillsPipeline:
         Input: enriched (solo missing filtrate), ogni item con {"skill_name","Extended_Description", "skill_type"}
         Output: [{"skill_name": ..., "skill_type": ..., "suggestions": ExtractResultRag | None}, ...]
         """
+        import logging
+        logger = logging.getLogger(__name__)
+
         if not enriched:
+            logger.info("[VECTOR SEARCH DEBUG] No enriched skills to process")
             return []
-        
-        
+
+        logger.info(f"[VECTOR SEARCH DEBUG] Starting vector search for {len(enriched)} skills")
+        logger.info(f"[VECTOR SEARCH DEBUG] Collection: {self.collection_name}, k={self.vector_k}")
+
         vqc = VectorQueryChain(
             llm=self.llm_vector,
-            prompt_hyde=None,  # Required parameter when flag_hyde=False
             prompt_extract=self.prompt_extract,  # deve produrre ExtractResultRag
             collection_name=self.collection_name,
+            embeddings=self.embeddings,  # CRITICAL: Pass embeddings for vector search
             id_key=self.id_key,
             metadata_keys=self.metadata_keys,
             entity_key=self.entity_key,
@@ -1094,38 +953,94 @@ class CVSkillsPipeline:
             context_key="context",
             flag_hyde=False,  # niente HYDE
         )
+        logger.info("[VECTOR SEARCH DEBUG] VectorQueryChain initialized successfully")
 
         async def _one(e: Dict[str, Any]) -> Dict[str, Any]:
             sname = e.get("skill_name", "")
             stype = e.get("skill_type")
             q = e.get("Extended_Description") or e.get("content") or ""
+
+            logger.info(f"[VECTOR SEARCH DEBUG] Processing skill: '{sname}' (type: {stype})")
+            logger.info(f"[VECTOR SEARCH DEBUG]   Query length: {len(q)} chars")
+
             if not q:
+                logger.error(f"[VECTOR SEARCH DEBUG] ❌ Empty query for skill '{sname}'")
                 raise ValueError(f"errore in _one {self.__class__._vector_suggest.__name__}")
-            result,identifiers = await vqc.extract(item=sname, query=q, use_hyde=False)
-            control= (self._same_ci(result["matched_skill"], identifier[self.entity_name]) for identifier in identifiers)
-            if result["matched_skill"] is None or not any(control):
-                out={
-                    "skill_name": sname,
-                    "skill_type": stype,
-                    "matched_skill": None,
-                    f"{self.id_key}": None
-                }
+
+            # Vector search call
+            logger.info(f"[VECTOR SEARCH DEBUG]   Calling vqc.extract(item='{sname}', query=..., use_hyde=False)")
+            result, identifiers = await vqc.extract(item=sname, query=q, use_hyde=False)
+
+            # DEBUG: Log result structure
+            logger.info(f"[VECTOR SEARCH DEBUG]   ✅ vqc.extract() returned successfully")
+            logger.info(f"[VECTOR SEARCH DEBUG]   Result type: {type(result)}")
+            logger.info(f"[VECTOR SEARCH DEBUG]   Result keys: {result.keys() if isinstance(result, dict) else 'NOT A DICT'}")
+            logger.info(f"[VECTOR SEARCH DEBUG]   Result['matched_skill']: {result.get('matched_skill') if isinstance(result, dict) else 'N/A'}")
+
+            # DEBUG: Log identifiers structure
+            logger.info(f"[VECTOR SEARCH DEBUG]   Identifiers type: {type(identifiers)}")
+            if isinstance(identifiers, (list, tuple)):
+                logger.info(f"[VECTOR SEARCH DEBUG]   Identifiers count: {len(identifiers)}")
+                if len(identifiers) > 0:
+                    logger.info(f"[VECTOR SEARCH DEBUG]   First identifier type: {type(identifiers[0])}")
+                    logger.info(f"[VECTOR SEARCH DEBUG]   First identifier keys: {identifiers[0].keys() if isinstance(identifiers[0], dict) else 'NOT A DICT'}")
+                    logger.info(f"[VECTOR SEARCH DEBUG]   First identifier['{self.entity_name}']: {identifiers[0].get(self.entity_name) if isinstance(identifiers[0], dict) else 'N/A'}")
+                else:
+                    logger.warning(f"[VECTOR SEARCH DEBUG]   ⚠️ EMPTY identifiers list for skill '{sname}'")
             else:
-                for identifier,e in zip(identifiers,control):
+                logger.error(f"[VECTOR SEARCH DEBUG]   ❌ Identifiers is not a list/tuple: {identifiers}")
+
+            # Convert generator to list to check bounds
+            try:
+                control = [self._same_ci(result["matched_skill"], identifier[self.entity_name]) for identifier in identifiers]
+                logger.info(f"[VECTOR SEARCH DEBUG]   Control checks: {control}")
+            except KeyError as ke:
+                logger.error(f"[VECTOR SEARCH DEBUG]   ❌ KeyError in control generation: {ke}")
+                logger.error(f"[VECTOR SEARCH DEBUG]   Missing key: {ke.args[0] if ke.args else 'unknown'}")
+                raise
+            except IndexError as ie:
+                logger.error(f"[VECTOR SEARCH DEBUG]   ❌ IndexError in control generation: {ie}")
+                logger.error(f"[VECTOR SEARCH DEBUG]   Likely cause: identifiers list is empty or malformed")
+                raise
+
+            # Default: no match
+            out = {
+                "skill_name": sname,
+                "skill_type": stype,
+                "matched_skill": None,
+                f"{self.id_key}": None
+            }
+
+            logger.info(f"[VECTOR SEARCH DEBUG]   Checking match conditions...")
+            logger.info(f"[VECTOR SEARCH DEBUG]   result['matched_skill'] is None: {result.get('matched_skill') is None}")
+            logger.info(f"[VECTOR SEARCH DEBUG]   any(control): {any(control) if control else 'control is empty'}")
+
+            if result["matched_skill"] is None or not any(control):
+                # Keep default no-match output
+                logger.info(f"[VECTOR SEARCH DEBUG]   ❌ No match found for '{sname}'")
+            else:
+                # Find matching identifier
+                logger.info(f"[VECTOR SEARCH DEBUG]   ✅ Match found! Searching for matching identifier...")
+                for idx, (identifier, e) in enumerate(zip(identifiers, control)):
+                    logger.info(f"[VECTOR SEARCH DEBUG]     Checking identifier {idx}: e={e}")
                     if e:
-                        out={
+                        logger.info(f"[VECTOR SEARCH DEBUG]     ✅ Match confirmed at index {idx}")
+                        logger.info(f"[VECTOR SEARCH DEBUG]     identifier['{self.id_key}']: {identifier.get(self.id_key)}")
+                        out = {
                             "skill_name": sname,
                             "skill_type": stype,
                             "matched_skill": result["matched_skill"],
                             f"{self.id_key}": identifier[self.id_key]
                         }
+                        break  # Take first match
 
-
-
-
+            logger.info(f"[VECTOR SEARCH DEBUG]   Final output for '{sname}': {out}")
             return out
 
-        return await asyncio.gather(*[_one(e) for e in enriched])
+        logger.info(f"[VECTOR SEARCH DEBUG] Starting asyncio.gather for {len(enriched)} skills...")
+        results = await asyncio.gather(*[_one(e) for e in enriched])
+        logger.info(f"[VECTOR SEARCH DEBUG] ✅ All vector searches completed. Results count: {len(results)}")
+        return results
 
 
     @staticmethod
@@ -1137,22 +1052,6 @@ class CVSkillsPipeline:
 
    
 
-
-
-
-
-# esempio utilizzo
-# pipe = CVSkillsPipeline(
-#     llm_extract=llm, llm_desc=llm, llm_vector=llm,
-#     vs_endpoint_name="my-endpoint",
-#     vs_index_fullname="cat.schema.index",
-#     skill_types_filter=(  # dinamico
-#         SkillType.CONCEPTUAL_TECHNICAL_SKILL,
-#         SkillType.TECHNICAL_TOOLS_AND_TECHNOLOGIES,
-#     ),
-#     prompt_extract=prompt_extract_al_tuo_schema,
-#     vector_parser=PydanticOutputParser(pydantic_object=ExtractResultRag),
-# )
 
 
 
