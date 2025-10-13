@@ -636,8 +636,23 @@ async def analyze_cv_file(
         processing_time = (end_time - start_time).total_seconds()
 
         logger.info(f"Analysis complete in {processing_time:.2f}s")
-        logger.info(f"Skills extracted: {len(result.get('skills', {}).get('extracted_skills', []))}")
-        logger.info(f"Role identified: {result.get('role', {}).get('matched_sub_role', 'N/A')}")
+
+        # Handle case where errors occurred - extract skills/role safely
+        skills_data = result.get("skills")
+        role_data = result.get("role")
+
+        # If errors dict exists, skills/role might be None
+        if skills_data:
+            skills_count = len(skills_data.get('extracted_skills', []))
+            logger.info(f"Skills extracted: {skills_count}")
+        else:
+            logger.warning("Skills extraction failed or returned None")
+
+        if role_data:
+            role_name = role_data.get('matched_sub_role', 'N/A')
+            logger.info(f"Role identified: {role_name}")
+        else:
+            logger.warning("Role identification failed or returned None")
 
         # Extract token tracking data from result (AnalysisCV for skills/role)
         skills_role_tokens = result.get("tokens_used", 0)
@@ -684,15 +699,18 @@ async def analyze_cv_file(
             certifications=certifications,
             domain_knowledge=domain_knowledge,
 
-            # AI Analysis Data
-            skills=result.get("skills"),
-            role=result.get("role"),
+            # AI Analysis Data (may be None if errors occurred)
+            skills=skills_data,
+            role=role_data,
 
             # Raw Text and Token Metrics (combined MVP + AnalysisCV)
             extracted_text=cv_text,
             llm_tokens_used=total_tokens if total_tokens > 0 else None,
             extraction_cost=extraction_cost if extraction_cost > 0 else None,
-            llm_model_used=mvp_model  # Model used by MVP extractors (gpt-4)
+            llm_model_used=mvp_model,  # Model used by MVP extractors (gpt-4)
+
+            # Include error message if present
+            error=result.get("error")
         )
 
     except HTTPException:
