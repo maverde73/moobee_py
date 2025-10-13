@@ -191,16 +191,40 @@ class AnalysisCV:
             )
 
     async def _run_role(self, cv_text: str) -> Dict[str, Any]:
+        import logging
+        logger = logging.getLogger(__name__)
+
+        logger.info("[ANALYSIS CV DEBUG] ========== _run_role started ==========")
         self._ensure_pipes()
         assert self._role_pipe is not None
         out = await self._role_pipe.run(cv_text)
-        return {"role": out}
+
+        logger.info(f"[ANALYSIS CV DEBUG] Role pipeline output type: {type(out)}")
+        logger.info(f"[ANALYSIS CV DEBUG] Role pipeline output keys: {out.keys() if isinstance(out, dict) else 'NOT A DICT'}")
+        logger.info(f"[ANALYSIS CV DEBUG] Role pipeline output: {out}")
+
+        result = {"role": out}
+        logger.info(f"[ANALYSIS CV DEBUG] ✅ _run_role returning: {result}")
+        return result
 
     async def _run_skills(self, cv_text: str) -> Dict[str, Any]:
+        import logging
+        logger = logging.getLogger(__name__)
+
+        logger.info("[ANALYSIS CV DEBUG] ========== _run_skills started ==========")
         self._ensure_pipes()
         assert self._skills_pipe is not None
         out = await self._skills_pipe.run(cv_text)
-        return {"skills": out}
+
+        logger.info(f"[ANALYSIS CV DEBUG] Skills pipeline output type: {type(out)}")
+        logger.info(f"[ANALYSIS CV DEBUG] Skills pipeline output keys: {out.keys() if isinstance(out, dict) else 'NOT A DICT'}")
+        if isinstance(out, dict):
+            logger.info(f"[ANALYSIS CV DEBUG] Skills['extracted_skills'] count: {len(out.get('extracted_skills', []))}")
+            logger.info(f"[ANALYSIS CV DEBUG] Skills['not_found'] count: {len(out.get('not_found', []))}")
+
+        result = {"skills": out}
+        logger.info(f"[ANALYSIS CV DEBUG] ✅ _run_skills returning with 'skills' key")
+        return result
 
     async def run(
         self,
@@ -223,6 +247,10 @@ class AnalysisCV:
         self._ensure_pipes()
 
         async def _run_both_parallel() -> Dict[str, Any]:
+            import logging
+            logger = logging.getLogger(__name__)
+
+            logger.info("[ANALYSIS CV DEBUG] ========== Starting parallel execution ==========")
             # creiamo task separati per poter cancellare l'altro in caso di failure
             task_role = asyncio.create_task(self._run_role(cv_text))
             task_skills = asyncio.create_task(self._run_skills(cv_text))
@@ -232,13 +260,21 @@ class AnalysisCV:
 
             try:
                 done, pending = await asyncio.wait(tasks.keys(), return_when=asyncio.ALL_COMPLETED)
+                logger.info(f"[ANALYSIS CV DEBUG] Tasks completed: {len(done)} done, {len(pending)} pending")
+
                 for t in done:
                     name = tasks[t]
+                    logger.info(f"[ANALYSIS CV DEBUG] Processing result for task: {name}")
                     try:
                         res = t.result()
+                        logger.info(f"[ANALYSIS CV DEBUG] Task '{name}' result type: {type(res)}")
+                        logger.info(f"[ANALYSIS CV DEBUG] Task '{name}' result keys: {res.keys() if isinstance(res, dict) else 'NOT A DICT'}")
                         results.update(res)
+                        logger.info(f"[ANALYSIS CV DEBUG] ✅ Task '{name}' succeeded")
                     except Exception as e:  # noqa: BLE001
+                        logger.error(f"[ANALYSIS CV DEBUG] ❌ Task '{name}' failed: {repr(e)}")
                         errors[name] = repr(e)
+
                 # se qualcosa è rimasto pending (non dovrebbe con ALL_COMPLETED), cancelliamo
                 for p in pending:
                     p.cancel()
@@ -247,6 +283,10 @@ class AnalysisCV:
                 for t in tasks:
                     if not t.done():
                         t.cancel()
+
+            logger.info(f"[ANALYSIS CV DEBUG] Parallel execution complete. Results keys: {results.keys()}")
+            logger.info(f"[ANALYSIS CV DEBUG] Errors: {errors}")
+
             if errors:
                 results["errors"] = errors
             return results
@@ -268,6 +308,11 @@ class AnalysisCV:
             return results
 
         async def _inner() -> Dict[str, Any]:
+            import logging
+            logger = logging.getLogger(__name__)
+
+            logger.info(f"[ANALYSIS CV DEBUG] ========== Starting _inner() with which='{which}', parallel={parallel} ==========")
+
             if which == "role":
                 result = await self._run_role(cv_text)
             elif which == "skills":
@@ -278,10 +323,43 @@ class AnalysisCV:
                 else:
                     result = await _run_both_sequential()
 
+            logger.info(f"[ANALYSIS CV DEBUG] Before adding token tracking - result type: {type(result)}")
+            logger.info(f"[ANALYSIS CV DEBUG] Before adding token tracking - result keys: {result.keys() if isinstance(result, dict) else 'NOT A DICT'}")
+
+            # Check for 'role' and 'skills' keys
+            if isinstance(result, dict):
+                has_role = "role" in result
+                has_skills = "skills" in result
+                has_errors = "errors" in result
+                logger.info(f"[ANALYSIS CV DEBUG] Result structure check:")
+                logger.info(f"[ANALYSIS CV DEBUG]   - 'role' key present: {has_role}")
+                logger.info(f"[ANALYSIS CV DEBUG]   - 'skills' key present: {has_skills}")
+                logger.info(f"[ANALYSIS CV DEBUG]   - 'errors' key present: {has_errors}")
+
+                if has_role:
+                    logger.info(f"[ANALYSIS CV DEBUG]   - result['role'] type: {type(result['role'])}")
+                    if isinstance(result['role'], dict):
+                        logger.info(f"[ANALYSIS CV DEBUG]   - result['role'] keys: {result['role'].keys()}")
+                else:
+                    logger.error(f"[ANALYSIS CV DEBUG]   ❌ 'role' key MISSING in result!")
+
+                if has_skills:
+                    logger.info(f"[ANALYSIS CV DEBUG]   - result['skills'] type: {type(result['skills'])}")
+                    if isinstance(result['skills'], dict):
+                        logger.info(f"[ANALYSIS CV DEBUG]   - result['skills'] keys: {result['skills'].keys()}")
+                else:
+                    logger.error(f"[ANALYSIS CV DEBUG]   ❌ 'skills' key MISSING in result!")
+
+                if has_errors:
+                    logger.error(f"[ANALYSIS CV DEBUG]   - Errors present: {result['errors']}")
+
             # Add token tracking summary to result
             result["tokens_used"] = self.total_tokens
             result["extraction_cost"] = round(self.total_cost, 6)
             result["token_breakdown"] = self.token_breakdown
+
+            logger.info(f"[ANALYSIS CV DEBUG] ✅ Final result keys after token tracking: {result.keys()}")
+            logger.info(f"[ANALYSIS CV DEBUG] ✅ Returning result from _inner()")
 
             return result
 
@@ -470,34 +548,65 @@ class ExtractRoleSeniority:
                 "matched_sub_role": match_s["matched_role"]}
         
     async def _run_match(self,role_seniority_dict) :
+        import logging
+        logger = logging.getLogger(__name__)
 
-        if not role_seniority_dict["subtrack"]:
-            flag=False
-            match = await self._match(role_seniority_dict["role"])
+        logger.info(f"[ROLE MATCH DEBUG] ========== Starting _run_match ==========")
+        logger.info(f"[ROLE MATCH DEBUG] Input role_seniority_dict type: {type(role_seniority_dict)}")
+        logger.info(f"[ROLE MATCH DEBUG] Input role_seniority_dict keys: {role_seniority_dict.keys() if isinstance(role_seniority_dict, dict) else 'NOT A DICT'}")
+        logger.info(f"[ROLE MATCH DEBUG] role_seniority_dict content: {role_seniority_dict}")
 
+        # Check for 'subtrack' key safely
+        subtrack_value = role_seniority_dict.get("subtrack")
+        logger.info(f"[ROLE MATCH DEBUG] subtrack value: {subtrack_value} (empty: {not subtrack_value})")
+
+        if not subtrack_value:
+            flag = False
+            role_to_match = role_seniority_dict["role"]
+            logger.info(f"[ROLE MATCH DEBUG] No subtrack - using role: '{role_to_match}'")
+            match = await self._match(role_to_match)
         else:
-            flag=True
-            match = await self._match(role_seniority_dict["subtrack"])
+            flag = True
+            role_to_match = subtrack_value
+            logger.info(f"[ROLE MATCH DEBUG] Subtrack exists - using subtrack: '{role_to_match}'")
+            match = await self._match(role_to_match)
+
+        logger.info(f"[ROLE MATCH DEBUG] Match result type: {type(match)}")
+        logger.info(f"[ROLE MATCH DEBUG] Match result: {match}")
+
         if match:
-            match["track"]=role_seniority_dict["track"]
-        
-            match["free_role"]=role_seniority_dict["role"]
+            logger.info(f"[ROLE MATCH DEBUG] ✅ Direct match found!")
+            match["track"] = role_seniority_dict["track"]
+            match["free_role"] = role_seniority_dict["role"]
+            logger.info(f"[ROLE MATCH DEBUG] Final match result: {match}")
             return match
         else:
+            logger.info(f"[ROLE MATCH DEBUG] ❌ No direct match - trying RAG/vector search...")
             if flag:
                 aux_dict = {
                     "role": role_seniority_dict["subtrack"]
                 }
+                logger.info(f"[ROLE MATCH DEBUG] Using subtrack for RAG: '{role_seniority_dict['subtrack']}'")
             else:
-                 aux_dict = {
+                aux_dict = {
                     "role": role_seniority_dict["role"]
                 }
+                logger.info(f"[ROLE MATCH DEBUG] Using role for RAG: '{role_seniority_dict['role']}'")
+
+            logger.info(f"[ROLE MATCH DEBUG] Calling _enrich_missing for role...")
             aux_dict["Extended_Description"] = await self._enrich_missing(aux_dict)
-            
+            logger.info(f"[ROLE MATCH DEBUG] Extended_Description length: {len(aux_dict.get('Extended_Description', ''))} chars")
+
+            logger.info(f"[ROLE MATCH DEBUG] Calling _vector_suggest for role...")
             rag_result = await self._vector_suggest(aux_dict)
-            rag_result["track"]=role_seniority_dict["track"]
-        
-            rag_result["free_role"]=role_seniority_dict["role"]
+            logger.info(f"[ROLE MATCH DEBUG] RAG result type: {type(rag_result)}")
+            logger.info(f"[ROLE MATCH DEBUG] RAG result keys: {rag_result.keys() if isinstance(rag_result, dict) else 'NOT A DICT'}")
+            logger.info(f"[ROLE MATCH DEBUG] RAG result: {rag_result}")
+
+            rag_result["track"] = role_seniority_dict["track"]
+            rag_result["free_role"] = role_seniority_dict["role"]
+
+            logger.info(f"[ROLE MATCH DEBUG] ✅ Final RAG result: {rag_result}")
             return rag_result
 
             
@@ -821,10 +930,16 @@ class CVSkillsPipeline:
         Input: enriched (solo missing filtrate), ogni item con {"skill_name","Extended_Description", "skill_type"}
         Output: [{"skill_name": ..., "skill_type": ..., "suggestions": ExtractResultRag | None}, ...]
         """
+        import logging
+        logger = logging.getLogger(__name__)
+
         if not enriched:
+            logger.info("[VECTOR SEARCH DEBUG] No enriched skills to process")
             return []
-        
-        
+
+        logger.info(f"[VECTOR SEARCH DEBUG] Starting vector search for {len(enriched)} skills")
+        logger.info(f"[VECTOR SEARCH DEBUG] Collection: {self.collection_name}, k={self.vector_k}")
+
         vqc = VectorQueryChain(
             llm=self.llm_vector,
             prompt_extract=self.prompt_extract,  # deve produrre ExtractResultRag
@@ -838,15 +953,55 @@ class CVSkillsPipeline:
             context_key="context",
             flag_hyde=False,  # niente HYDE
         )
+        logger.info("[VECTOR SEARCH DEBUG] VectorQueryChain initialized successfully")
 
         async def _one(e: Dict[str, Any]) -> Dict[str, Any]:
             sname = e.get("skill_name", "")
             stype = e.get("skill_type")
             q = e.get("Extended_Description") or e.get("content") or ""
+
+            logger.info(f"[VECTOR SEARCH DEBUG] Processing skill: '{sname}' (type: {stype})")
+            logger.info(f"[VECTOR SEARCH DEBUG]   Query length: {len(q)} chars")
+
             if not q:
+                logger.error(f"[VECTOR SEARCH DEBUG] ❌ Empty query for skill '{sname}'")
                 raise ValueError(f"errore in _one {self.__class__._vector_suggest.__name__}")
-            result,identifiers = await vqc.extract(item=sname, query=q, use_hyde=False)
-            control= (self._same_ci(result["matched_skill"], identifier[self.entity_name]) for identifier in identifiers)
+
+            # Vector search call
+            logger.info(f"[VECTOR SEARCH DEBUG]   Calling vqc.extract(item='{sname}', query=..., use_hyde=False)")
+            result, identifiers = await vqc.extract(item=sname, query=q, use_hyde=False)
+
+            # DEBUG: Log result structure
+            logger.info(f"[VECTOR SEARCH DEBUG]   ✅ vqc.extract() returned successfully")
+            logger.info(f"[VECTOR SEARCH DEBUG]   Result type: {type(result)}")
+            logger.info(f"[VECTOR SEARCH DEBUG]   Result keys: {result.keys() if isinstance(result, dict) else 'NOT A DICT'}")
+            logger.info(f"[VECTOR SEARCH DEBUG]   Result['matched_skill']: {result.get('matched_skill') if isinstance(result, dict) else 'N/A'}")
+
+            # DEBUG: Log identifiers structure
+            logger.info(f"[VECTOR SEARCH DEBUG]   Identifiers type: {type(identifiers)}")
+            if isinstance(identifiers, (list, tuple)):
+                logger.info(f"[VECTOR SEARCH DEBUG]   Identifiers count: {len(identifiers)}")
+                if len(identifiers) > 0:
+                    logger.info(f"[VECTOR SEARCH DEBUG]   First identifier type: {type(identifiers[0])}")
+                    logger.info(f"[VECTOR SEARCH DEBUG]   First identifier keys: {identifiers[0].keys() if isinstance(identifiers[0], dict) else 'NOT A DICT'}")
+                    logger.info(f"[VECTOR SEARCH DEBUG]   First identifier['{self.entity_name}']: {identifiers[0].get(self.entity_name) if isinstance(identifiers[0], dict) else 'N/A'}")
+                else:
+                    logger.warning(f"[VECTOR SEARCH DEBUG]   ⚠️ EMPTY identifiers list for skill '{sname}'")
+            else:
+                logger.error(f"[VECTOR SEARCH DEBUG]   ❌ Identifiers is not a list/tuple: {identifiers}")
+
+            # Convert generator to list to check bounds
+            try:
+                control = [self._same_ci(result["matched_skill"], identifier[self.entity_name]) for identifier in identifiers]
+                logger.info(f"[VECTOR SEARCH DEBUG]   Control checks: {control}")
+            except KeyError as ke:
+                logger.error(f"[VECTOR SEARCH DEBUG]   ❌ KeyError in control generation: {ke}")
+                logger.error(f"[VECTOR SEARCH DEBUG]   Missing key: {ke.args[0] if ke.args else 'unknown'}")
+                raise
+            except IndexError as ie:
+                logger.error(f"[VECTOR SEARCH DEBUG]   ❌ IndexError in control generation: {ie}")
+                logger.error(f"[VECTOR SEARCH DEBUG]   Likely cause: identifiers list is empty or malformed")
+                raise
 
             # Default: no match
             out = {
@@ -856,14 +1011,22 @@ class CVSkillsPipeline:
                 f"{self.id_key}": None
             }
 
+            logger.info(f"[VECTOR SEARCH DEBUG]   Checking match conditions...")
+            logger.info(f"[VECTOR SEARCH DEBUG]   result['matched_skill'] is None: {result.get('matched_skill') is None}")
+            logger.info(f"[VECTOR SEARCH DEBUG]   any(control): {any(control) if control else 'control is empty'}")
+
             if result["matched_skill"] is None or not any(control):
                 # Keep default no-match output
-                pass
+                logger.info(f"[VECTOR SEARCH DEBUG]   ❌ No match found for '{sname}'")
             else:
                 # Find matching identifier
-                for identifier,e in zip(identifiers,control):
+                logger.info(f"[VECTOR SEARCH DEBUG]   ✅ Match found! Searching for matching identifier...")
+                for idx, (identifier, e) in enumerate(zip(identifiers, control)):
+                    logger.info(f"[VECTOR SEARCH DEBUG]     Checking identifier {idx}: e={e}")
                     if e:
-                        out={
+                        logger.info(f"[VECTOR SEARCH DEBUG]     ✅ Match confirmed at index {idx}")
+                        logger.info(f"[VECTOR SEARCH DEBUG]     identifier['{self.id_key}']: {identifier.get(self.id_key)}")
+                        out = {
                             "skill_name": sname,
                             "skill_type": stype,
                             "matched_skill": result["matched_skill"],
@@ -871,9 +1034,13 @@ class CVSkillsPipeline:
                         }
                         break  # Take first match
 
+            logger.info(f"[VECTOR SEARCH DEBUG]   Final output for '{sname}': {out}")
             return out
 
-        return await asyncio.gather(*[_one(e) for e in enriched])
+        logger.info(f"[VECTOR SEARCH DEBUG] Starting asyncio.gather for {len(enriched)} skills...")
+        results = await asyncio.gather(*[_one(e) for e in enriched])
+        logger.info(f"[VECTOR SEARCH DEBUG] ✅ All vector searches completed. Results count: {len(results)}")
+        return results
 
 
     @staticmethod
