@@ -30,7 +30,7 @@ from AI.cv_skills_extractor.cv_extractors_mvp import (
 )
 from chains.config_chain import llm_class, llm_desc, llm_vector
 from pydantic import BaseModel
-from langchain_openai import ChatOpenAI
+from langchain_openai import ChatOpenAI, OpenAIEmbeddings
 
 # Import calculate_cost with explicit path handling
 import sys
@@ -99,11 +99,18 @@ def get_analysis_instance():
         # Qdrant configuration
         qdrant_url = "https://qdrant-production-31f8.up.railway.app"
 
+        # Initialize OpenAI embeddings for vector search
+        embeddings_model = OpenAIEmbeddings(
+            model="text-embedding-ada-002",
+            openai_api_key=os.getenv('OPENAI_API_KEY')
+        )
+
         analysis_cv = AnalysisCV(
             llm_role=llm_class,
             llm_extract=llm_class,
             llm_desc=llm_desc,
             llm_vector=llm_vector,
+            embeddings=embeddings_model,  # ✅ ADD MISSING PARAMETER
             vs_endpoint_name=qdrant_url,
             vs_index_fullname="extended_descriptions_skills"
         )
