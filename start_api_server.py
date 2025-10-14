@@ -12,8 +12,8 @@ import os
 BE_PY_DIR = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, BE_PY_DIR)
 
-# Add "nuove funzioni" directory for CV analyzer imports
-NUOVE_FUNZIONI_DIR = os.path.join(BE_PY_DIR, "nuove funzioni")
+# Add "nuove_funzioni" directory for CV analyzer imports
+NUOVE_FUNZIONI_DIR = os.path.join(BE_PY_DIR, "nuove_funzioni")
 sys.path.insert(0, NUOVE_FUNZIONI_DIR)
 
 # Now import and run the main app
