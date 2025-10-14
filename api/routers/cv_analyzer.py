@@ -6,7 +6,7 @@ Author: AI Assistant
 Date: 5 October 2025, 18:15
 """
 
-from fastapi import APIRouter, UploadFile, File, HTTPException, Form
+from fastapi import APIRouter, UploadFile, File, HTTPException, Form, BackgroundTasks
 from fastapi.responses import JSONResponse
 from typing import Optional, Dict, Any, List
 import os
@@ -17,6 +17,7 @@ from datetime import datetime
 import json
 import logging
 import tempfile
+import asyncpg
 
 # Imports from "nuove funzioni" directory (path configured in start_api_server.py)
 from AI.cv_skills_extractor.cv_pipelines import AnalysisCV
@@ -90,6 +91,26 @@ class AnalysisResponse(BaseModel):
 
 # Initialize AnalysisCV instance (singleton)
 analysis_cv = None
+
+# Database connection pool (singleton)
+db_pool = None
+
+
+async def get_db_pool():
+    """Get or create asyncpg connection pool"""
+    global db_pool
+    if db_pool is None:
+        database_url = os.getenv('PG_URL')
+        if not database_url:
+            raise RuntimeError("PG_URL environment variable not set")
+        db_pool = await asyncpg.create_pool(
+            database_url,
+            min_size=2,
+            max_size=10,
+            command_timeout=60
+        )
+        logger.info("Database connection pool created")
+    return db_pool
 
 
 def get_analysis_instance():
@@ -413,6 +434,257 @@ def _extract_pdf_fallback(file_path: str) -> str:
         raise ValueError(f"Failed to extract text from PDF: {str(e)}")
 
 
+async def process_cv_in_background(
+    file_path: str,
+    extraction_id: str,
+    parallel: bool = True,
+    which: str = "both"
+):
+    """
+    Background task: Process CV and write results directly to database.
+
+    This function runs after HTTP response is sent, avoiding timeout issues.
+
+    Args:
+        file_path: Path to uploaded CV file
+        extraction_id: UUID of cv_extractions record
+        parallel: Run skills and role extraction in parallel
+        which: What to extract - "skills", "role", or "both"
+    """
+    start_time = datetime.now()
+
+    try:
+        logger.info(f"[BG {extraction_id}] 🚀 Starting background processing")
+
+        # Update status to 'processing'
+        pool = await get_db_pool()
+        async with pool.acquire() as conn:
+            await conn.execute("""
+                UPDATE cv_extractions
+                SET status = 'processing', updated_at = NOW()
+                WHERE id = $1
+            """, extraction_id)
+
+        logger.info(f"[BG {extraction_id}] Status: PROCESSING")
+
+        # Extract text from file
+        logger.info(f"[BG {extraction_id}] Extracting text from file...")
+        cv_text = await extract_text_from_file(file_path)
+        logger.info(f"[BG {extraction_id}] Extracted {len(cv_text)} characters")
+
+        # Initialize LLM for MVP extractors
+        llm_mvp = ChatOpenAI(
+            model="gpt-4",
+            temperature=0,
+            openai_api_key=os.getenv('OPENAI_API_KEY')
+        )
+
+        # STEP 1: Extract MVP data with token tracking
+        mvp_total_tokens = 0
+        mvp_model = "gpt-4"
+
+        # Personal Info
+        try:
+            logger.info(f"[BG {extraction_id}] Extracting personal info...")
+            result = await extract_personal_info_simple(cv_text, llm_mvp)
+            personal_info = result["data"]
+            mvp_total_tokens += result["usage"]["total_tokens"]
+            mvp_model = result["usage"]["model"]
+            logger.info(f"[BG {extraction_id}] Personal info: {personal_info.get('full_name', 'N/A')} [{result['usage']['total_tokens']} tokens]")
+        except Exception as e:
+            logger.error(f"[BG {extraction_id}] Personal info failed: {e}")
+            personal_info = None
+
+        # Education
+        try:
+            logger.info(f"[BG {extraction_id}] Extracting education...")
+            result = await extract_education_simple(cv_text, llm_mvp)
+            education = result["data"]
+            mvp_total_tokens += result["usage"]["total_tokens"]
+            logger.info(f"[BG {extraction_id}] Education: {len(education)} entries [{result['usage']['total_tokens']} tokens]")
+        except Exception as e:
+            logger.error(f"[BG {extraction_id}] Education failed: {e}")
+            education = []
+
+        # Work Experience
+        try:
+            logger.info(f"[BG {extraction_id}] Extracting work experience...")
+            result = await extract_work_experience_simple(cv_text, llm_mvp)
+            work_experience = result["data"]
+            mvp_total_tokens += result["usage"]["total_tokens"]
+            logger.info(f"[BG {extraction_id}] Work experience: {len(work_experience)} entries [{result['usage']['total_tokens']} tokens]")
+        except Exception as e:
+            logger.error(f"[BG {extraction_id}] Work experience failed: {e}")
+            work_experience = []
+
+        # Languages
+        try:
+            logger.info(f"[BG {extraction_id}] Extracting languages...")
+            result = await extract_languages_simple(cv_text, llm_mvp)
+            languages = result["data"]
+            mvp_total_tokens += result["usage"]["total_tokens"]
+            logger.info(f"[BG {extraction_id}] Languages: {len(languages)} entries [{result['usage']['total_tokens']} tokens]")
+        except Exception as e:
+            logger.error(f"[BG {extraction_id}] Languages failed: {e}")
+            languages = []
+
+        # Certifications
+        try:
+            logger.info(f"[BG {extraction_id}] Extracting certifications...")
+            result = await extract_certifications_simple(cv_text, llm_mvp)
+            certifications = result["data"]
+            mvp_total_tokens += result["usage"]["total_tokens"]
+            logger.info(f"[BG {extraction_id}] Certifications: {len(certifications)} entries [{result['usage']['total_tokens']} tokens]")
+        except Exception as e:
+            logger.error(f"[BG {extraction_id}] Certifications failed: {e}")
+            certifications = []
+
+        # Domain Knowledge
+        try:
+            logger.info(f"[BG {extraction_id}] Extracting domain knowledge...")
+            result = await extract_domain_knowledge(cv_text, llm_mvp)
+            domain_knowledge = result["data"]
+            mvp_total_tokens += result["usage"]["total_tokens"]
+            logger.info(f"[BG {extraction_id}] Domain knowledge: {sum(len(v) for v in domain_knowledge.values())} entries [{result['usage']['total_tokens']} tokens]")
+        except Exception as e:
+            logger.error(f"[BG {extraction_id}] Domain knowledge failed: {e}")
+            domain_knowledge = {}
+
+        logger.info(f"[BG {extraction_id}] ✅ MVP extraction: {mvp_total_tokens} tokens")
+
+        # STEP 2: Run AI analysis (skills + role)
+        skills_data = None
+        role_data = None
+        skills_role_tokens = 0
+        skills_role_cost = 0.0
+
+        try:
+            logger.info(f"[BG {extraction_id}] Running AI analysis...")
+            analysis = get_analysis_instance()
+            result = await analysis.run(
+                cv_text=cv_text,
+                parallel=parallel,
+                which=which
+            )
+
+            skills_data = result.get("skills")
+            role_data = result.get("role")
+            skills_role_tokens = result.get("tokens_used", 0)
+            skills_role_cost = result.get("extraction_cost", 0.0)
+
+            logger.info(f"[BG {extraction_id}] ✅ AI analysis: {skills_role_tokens} tokens")
+        except Exception as e:
+            logger.error(f"[BG {extraction_id}] AI analysis failed: {e}")
+
+        # STEP 3: Calculate totals
+        total_tokens = mvp_total_tokens + skills_role_tokens
+
+        mvp_prompt_tokens = int(mvp_total_tokens * 0.9) if mvp_total_tokens > 0 else 0
+        mvp_completion_tokens = int(mvp_total_tokens * 0.1) if mvp_total_tokens > 0 else 0
+        mvp_cost = calculate_cost(mvp_model, mvp_prompt_tokens, mvp_completion_tokens)
+
+        total_cost = mvp_cost + skills_role_cost
+
+        processing_time = (datetime.now() - start_time).total_seconds()
+
+        logger.info(f"[BG {extraction_id}] Token summary: MVP={mvp_total_tokens}, Skills/Role={skills_role_tokens}, Total={total_tokens}")
+        logger.info(f"[BG {extraction_id}] Cost summary: MVP=${mvp_cost:.6f}, Skills/Role=${skills_role_cost:.6f}, Total=${total_cost:.6f}")
+
+        # STEP 4: Write to database (status='extracted')
+        logger.info(f"[BG {extraction_id}] 💾 Writing results to database...")
+
+        # Helper function to convert Enums to strings for JSON serialization
+        def enum_to_str(obj):
+            """Recursively convert Enum objects to strings"""
+            from enum import Enum
+
+            if isinstance(obj, Enum):
+                return obj.value
+            elif isinstance(obj, dict):
+                return {k: enum_to_str(v) for k, v in obj.items()}
+            elif isinstance(obj, list):
+                return [enum_to_str(item) for item in obj]
+            else:
+                return obj
+
+        extraction_result_raw = {
+            "personal_info": personal_info or {},
+            "education": education or [],
+            "work_experience": work_experience or [],
+            "skills": skills_data or {},
+            "languages": languages or {},
+            "certifications": certifications or [],
+            "domain_knowledge": domain_knowledge or {},
+            "role": role_data or {}
+        }
+
+        # Convert all Enums to strings for JSON serialization
+        extraction_result = enum_to_str(extraction_result_raw)
+
+        async with pool.acquire() as conn:
+            await conn.execute("""
+                UPDATE cv_extractions
+                SET
+                    status = 'extracted',
+                    extracted_text = $1,
+                    extraction_result = $2,
+                    llm_tokens_used = $3,
+                    llm_cost = $4,
+                    llm_model_used = $5,
+                    processing_time_seconds = $6,
+                    updated_at = NOW()
+                WHERE id = $7
+            """,
+                cv_text,
+                json.dumps(extraction_result),  # Now safe - all Enums converted
+                total_tokens,
+                total_cost,
+                mvp_model,
+                processing_time,
+                extraction_id
+            )
+
+        logger.info(f"[BG {extraction_id}] 🎉 Status: EXTRACTED (processing took {processing_time:.2f}s)")
+
+    except Exception as e:
+        logger.error(f"[BG {extraction_id}] ❌ ERROR: {e}", exc_info=True)
+
+        # Determine error phase
+        error_phase = 'unknown'
+        if 'extract_text_from_file' in str(e):
+            error_phase = 'text_extraction'
+        elif 'extract_personal_info' in str(e) or 'extract_education' in str(e):
+            error_phase = 'mvp_extraction'
+        elif 'AnalysisCV' in str(e) or 'analysis.run' in str(e):
+            error_phase = 'ai_analysis'
+
+        # Update database with failure
+        try:
+            pool = await get_db_pool()
+            async with pool.acquire() as conn:
+                await conn.execute("""
+                    UPDATE cv_extractions
+                    SET
+                        status = 'failed',
+                        error_message = $1,
+                        error_phase = $2,
+                        updated_at = NOW()
+                    WHERE id = $3
+                """, str(e), error_phase, extraction_id)
+            logger.info(f"[BG {extraction_id}] Status: FAILED (phase: {error_phase})")
+        except Exception as db_error:
+            logger.error(f"[BG {extraction_id}] Failed to update database with error: {db_error}")
+
+    finally:
+        # Cleanup temp file
+        if os.path.exists(file_path):
+            try:
+                os.remove(file_path)
+                logger.info(f"[BG {extraction_id}] Temp file cleaned up")
+            except Exception as cleanup_error:
+                logger.warning(f"[BG {extraction_id}] Failed to cleanup temp file: {cleanup_error}")
+
+
 @router.post("/analyze-text", response_model=AnalysisResponse)
 async def analyze_cv_text(request: AnalysisRequest):
     """
@@ -731,6 +1003,108 @@ async def analyze_cv_file(
         # Cleanup temp file
         if temp_file_path and os.path.exists(temp_file_path):
             os.remove(temp_file_path)
+
+
+@router.post("/analyze-file-async")
+async def analyze_cv_file_async(
+    background_tasks: BackgroundTasks,
+    file: UploadFile = File(...),
+    extraction_id: str = Form(...),
+    parallel: bool = Form(True),
+    which: str = Form("both")
+):
+    """
+    Analyze CV from uploaded file - ASYNC VERSION (responds immediately)
+
+    This endpoint returns immediately after saving the file, then processes
+    the CV in the background. Results are written directly to the database.
+
+    This solves the Railway timeout issue where long-running HTTP requests
+    (3-5 minutes for CV processing) get disconnected after 2.5 minutes.
+
+    Args:
+        background_tasks: FastAPI background tasks manager
+        file: Uploaded CV file
+        extraction_id: UUID from cv_extractions table
+        parallel: Run skills and role extraction in parallel
+        which: What to extract - "skills", "role", or "both"
+
+    Returns:
+        Immediate response with extraction_id (HTTP 200 in < 1 second)
+
+    Example:
+        ```bash
+        curl -X POST "http://localhost:8001/api/v1/cv-analyzer/analyze-file-async" \
+          -F "file=@cv.pdf" \
+          -F "extraction_id=1894c066-32ee-4a97-b5ca-48412008f387" \
+          -F "parallel=true" \
+          -F "which=both"
+        ```
+
+    Status Flow in Database:
+        1. pending (before this call)
+        2. processing (background task starts)
+        3. extracted (background task completes) OR failed (on error)
+        4. importing (Node.js worker imports data)
+        5. completed (Node.js worker finishes)
+    """
+    try:
+        # Validate file type
+        allowed_extensions = ['.pdf', '.docx', '.doc', '.txt']
+        file_ext = Path(file.filename).suffix.lower()
+
+        if file_ext not in allowed_extensions:
+            raise HTTPException(
+                status_code=400,
+                detail=f"File type {file_ext} not supported. Allowed: {allowed_extensions}"
+            )
+
+        # Save uploaded file to persistent location
+        temp_dir = Path("/tmp/cv_uploads")
+        temp_dir.mkdir(exist_ok=True)
+
+        # Use extraction_id in filename for traceability
+        temp_file_path = temp_dir / f"cv_{extraction_id}_{file.filename}"
+
+        logger.info(f"[ASYNC {extraction_id}] Saving uploaded file: {file.filename}")
+
+        with open(temp_file_path, "wb") as f:
+            content = await file.read()
+            f.write(content)
+
+        file_size_mb = len(content) / (1024 * 1024)
+        logger.info(f"[ASYNC {extraction_id}] File saved: {file_size_mb:.2f} MB")
+
+        # Add background task (runs AFTER response is sent)
+        background_tasks.add_task(
+            process_cv_in_background,
+            str(temp_file_path),
+            extraction_id,
+            parallel,
+            which
+        )
+
+        logger.info(f"[ASYNC {extraction_id}] ✅ Background task queued, returning immediately")
+
+        # Return immediately (< 1 second)
+        return {
+            "success": True,
+            "extraction_id": extraction_id,
+            "filename": file.filename,
+            "file_size_mb": round(file_size_mb, 2),
+            "message": "CV upload successful. Processing started in background.",
+            "status": "processing",
+            "note": "Poll /api/cv/extraction-status/{extraction_id} to check progress"
+        }
+
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"[ASYNC {extraction_id}] Failed to queue background task: {e}")
+        raise HTTPException(
+            status_code=500,
+            detail=f"Failed to start CV processing: {str(e)}"
+        )
 
 
 @router.get("/health")
